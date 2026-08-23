@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consolidated Research - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in">
+
+    <!-- NAVIGATION BAR -->
+    <nav></nav>
+
+    <!-- RESEARCH WORKSPACE CONTAINER -->
+    <div class="container" style="max-width: 1000px; margin-top: 30px;">
+        
+        <div style="display: grid; grid-template-columns: 1fr; gap: 25px;">
+            
+            <!-- SEARCH BAR CARD -->
+            <div class="glass-card" style="padding: 35px; text-align: center;">
+                <h3 class="card-title" style="justify-content: center;"><i class="fa-solid fa-magnifying-glass-chart"></i> Smart AI Index Search</h3>
+                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 25px;">Scan and synthesize answers from all saved study notes and voice transcripts simultaneously.</p>
+                
+                <div style="display: flex; gap: 10px; max-width: 750px; margin: auto; flex-wrap: wrap;">
+                    <input type="text" id="researchSearchPrompt" placeholder="Ask anything: e.g. What is polymorphism subclassing?" style="flex: 1.5; min-width: 250px; padding: 12px 18px; font-size:14px; border-radius: 8px;" onkeydown="handleResearchKeyDown(event)">
+                    <button class="btn btn-primary" onclick="triggerResearchSynthesis()" style="padding: 12px 24px; font-size:13.5px;" id="researchBtn">
+                        Synthesize Answer
+                    </button>
+                </div>
+            </div>
+
+            <!-- SYNTHESIS RESULT CARD -->
+            <div class="glass-card" id="researchSynthesisCard" style="display: none; padding: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 20px;">
+                    <h4 style="font-family: 'Outfit'; font-size: 18px; font-weight: 700; color: var(--text-dark);"><i class="fa-solid fa-microchip"></i> AI Synthesized Insights</h4>
+                    <span style="font-size: 11px; opacity:0.6;" id="researchNotesScannedLabel">Scanned 4 notes references</span>
+                </div>
+
+                <!-- Response Injected -->
+                <div id="researchSynthesisOutput" style="font-size: 14px; line-height: 1.7; color: var(--text-dark); margin-bottom: 25px;">
+                    <!-- Injected dynamically -->
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button class="btn btn-secondary" onclick="discardResearchResult()">Clear Output</button>
+                    <button class="btn btn-primary" onclick="saveResearchToNotes()">Save to Notes</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer></footer>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script src="js/ai-helper.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        let recentSynthesisOutput = "";
+
+        function handleResearchKeyDown(e) {
+            if (e.key === "Enter") {
+                triggerResearchSynthesis();
+            }
+        }
+
+        async function triggerResearchSynthesis() {
+            const promptInput = document.getElementById("researchSearchPrompt");
+            const query = promptInput.value.trim();
+            if (!query) return;
+
+            const btn = document.getElementById("researchBtn");
+            const card = document.getElementById("researchSynthesisCard");
+            const output = document.getElementById("researchSynthesisOutput");
+
+            btn.innerHTML = `<span class="loader" style="width:14px; height:14px; border-color: rgba(255,255,255,0.3); border-top-color: white;"></span> Indexing...`;
+            btn.disabled = true;
+
+            card.style.display = "block";
+            output.innerHTML = `<div style="text-align:center; padding: 20px;"><span class="loader" style="width:20px; height:20px; border-color: rgba(0,0,0,0.1); border-top-color: var(--accent);"></span> Indexing saved collections and compiling AI response...</div>`;
+
+            // Compile notes
+            const notes = JSON.parse(localStorage.getItem("savedNotesCollection") || "[]");
+            let consolidatedNotesText = "";
+            notes.forEach(note => {
+                consolidatedNotesText += `Note Title: ${note.title}\nContent:\n${note.content}\n====================\n`;
+            });
+
+            document.getElementById("researchNotesScannedLabel").innerText = `Scanned ${notes.length} note references`;
+
+            const prompt = `Consolidated notes references text:\n${consolidatedNotesText}\n\nUser Question Query:\n${query}\n\nSynthesize an answer strictly based on the note references above. If no references match, compile general educational feedback.`;
+            const systemPrompt = "You are a professional study research index. Review reference files to compile highly-accurate answers with definitions.";
+
+            try {
+                recentSynthesisOutput = await AIHelper.ask(prompt, systemPrompt);
+                output.innerHTML = marked.parse(recentSynthesisOutput);
+                showAppSmartToast("Index Scanned", "Answer compiled from your local folder database.");
+            } catch(e) {
+                output.innerText = "Error compiling index search results.";
+            }
+
+            btn.innerHTML = "Synthesize Answer";
+            btn.disabled = false;
+        }
+
+        function saveResearchToNotes() {
+            if (!recentSynthesisOutput) return;
+
+            const notes = JSON.parse(localStorage.getItem("savedNotesCollection") || "[]");
+            const newNote = {
+                id: Date.now(),
+                title: "🔍 Synthesized Research Note",
+                content: `### 🔍 AI Index Research Answer\n*Saved on: ${new Date().toLocaleString()}*\n\n${recentSynthesisOutput}`,
+                date: new Date().toLocaleDateString()
+            };
+            notes.push(newNote);
+            localStorage.setItem("savedNotesCollection", JSON.stringify(notes));
+            
+            showAppSmartToast("Saved to Notes", "✅ Research query saved in study notes.");
+            discardResearchResult();
+        }
+
+        function discardResearchResult() {
+            document.getElementById("researchSearchPrompt").value = "";
+            document.getElementById("researchSynthesisCard").style.display = "none";
+            recentSynthesisOutput = "";
+        }
+    </script>
+</body>
+</html>

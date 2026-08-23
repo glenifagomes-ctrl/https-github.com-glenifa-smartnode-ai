@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Permissions - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in" style="justify-content: center; align-items: center; min-height: 100vh; display:flex;">
+
+    <!-- FLOATING GLASS CONTAINER -->
+    <div style="width: 100%; max-width: 480px; padding: 20px; z-index: 2;">
+        
+        <div class="glass-card" style="text-align: center; padding: 40px; margin-bottom: 0;">
+            <div style="font-size: 54px; margin-bottom: 20px; animation: floatLogo 3s infinite;">🔐</div>
+            <h2 style="font-family: 'Outfit'; font-size: 28px; font-weight: 800; color: var(--accent-hover); margin-bottom: 10px;">Hardware Permissions</h2>
+            <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 25px;">Enable browser permissions to unlock voice recording transcribing features and multimodal scanner tools.</p>
+            
+            <!-- Permissions List -->
+            <div style="display: flex; flex-direction: column; gap: 10px; text-align: left; margin-bottom: 20px;">
+                <div class="checklist-item" style="justify-content: space-between; padding: 12px 20px; margin-bottom: 0;">
+                    <span style="font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-microphone" style="color: var(--accent); margin-right: 8px;"></i> Microphone Access</span>
+                    <span id="permMicStatus" style="font-weight: 700;">❌</span>
+                </div>
+                <div class="checklist-item" style="justify-content: space-between; padding: 12px 20px; margin-bottom: 0;">
+                    <span style="font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-camera" style="color: var(--accent); margin-right: 8px;"></i> Camera Ingestion</span>
+                    <span id="permCamStatus" style="font-weight: 700;">❌</span>
+                </div>
+                <div class="checklist-item" style="justify-content: space-between; padding: 12px 20px; margin-bottom: 0;">
+                    <span style="font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-bell" style="color: var(--accent); margin-right: 8px;"></i> System Notifications</span>
+                    <span id="permNotifStatus" style="font-weight: 700;">❌</span>
+                </div>
+                <div class="checklist-item" style="justify-content: space-between; padding: 12px 20px; margin-bottom: 0;">
+                    <span style="font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-location-dot" style="color: var(--accent); margin-right: 8px;"></i> Geolocation Sync</span>
+                    <span id="permLocStatus" style="font-weight: 700;">❌</span>
+                </div>
+            </div>
+
+            <!-- Progress Meter -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted);">Access Level</span>
+                <div style="width: 75%; height: 8px; background: rgba(0,0,0,0.06); border-radius: 8px; overflow: hidden;">
+                    <div id="permissionsBar" style="width: 0%; height: 100%; background: var(--accent); transition: width 0.3s;"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="requestPermissions()" style="width: 100%; padding: 12px; margin-bottom: 12px;">
+                <i class="fa-solid fa-circle-check"></i> Grant Workspace Permissions
+            </button>
+            <button class="btn btn-secondary" onclick="skipPermissions()" style="width: 100%; padding: 10px;">
+                Skip Configuration
+            </button>
+
+            <p style="font-size: 11px; opacity:0.6; margin-top: 20px;" id="statusMsg">Awaiting permissions grant...</p>
+        </div>
+
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        window.onload = function() {
+            const settings = JSON.parse(localStorage.getItem("settings") || "{}");
+            if (settings.dark) document.body.classList.add("dark-mode");
+            if (settings.themeHue) document.documentElement.style.setProperty('--h', settings.themeHue);
+            
+            updateGauge();
+        };
+
+        function updateGauge() {
+            let granted = 0;
+            const elements = ["permMicStatus", "permCamStatus", "permNotifStatus", "permLocStatus"];
+            elements.forEach(id => {
+                if (document.getElementById(id).innerText === "✅") granted++;
+            });
+
+            const pct = (granted / 4) * 100;
+            document.getElementById("permissionsBar").style.width = `${pct}%`;
+        }
+
+        async function requestPermissions() {
+            const msg = document.getElementById("statusMsg");
+            msg.innerText = "Requesting device permission vectors...";
+
+            const grants = { microphone: false, camera: false, notifications: false, location: false };
+
+            // 1. MIC & CAM
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+                grants.microphone = true;
+                grants.camera = true;
+                document.getElementById("permMicStatus").innerText = "✅";
+                document.getElementById("permCamStatus").innerText = "✅";
+                stream.getTracks().forEach(track => track.stop()); // release mic/cam
+            } catch(e) {
+                console.warn("Media prompt error or rejected.", e);
+            }
+
+            // 2. GEOLOCATION
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    () => {
+                        grants.location = true;
+                        document.getElementById("permLocStatus").innerText = "✅";
+                        updateGauge();
+                        saveGrantsAndProceed(grants);
+                    },
+                    () => {
+                        updateGauge();
+                        saveGrantsAndProceed(grants);
+                    }
+                );
+            } else {
+                updateGauge();
+                saveGrantsAndProceed(grants);
+            }
+
+            // 3. NOTIFICATIONS
+            if ("Notification" in window) {
+                const res = await Notification.requestPermission();
+                if (res === "granted") {
+                    grants.notifications = true;
+                    document.getElementById("permNotifStatus").innerText = "✅";
+                }
+            }
+            updateGauge();
+        }
+
+        function saveGrantsAndProceed(grants) {
+            localStorage.setItem("permissions", JSON.stringify(grants));
+
+            // Export to CSV
+            let csv = "Permission,Status\n";
+            for (let key in grants) {
+                csv += `${key},${grants[key] ? 'Granted' : 'Denied'}\n`;
+            }
+            
+            const blob = new Blob([csv], { type: "text/csv" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "permissions_log.csv";
+            a.click();
+
+            document.getElementById("statusMsg").innerText = "✅ Log saved! Loading dashboard...";
+
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 1500);
+        }
+
+        function skipPermissions() {
+            localStorage.setItem("permissions", JSON.stringify({ microphone: false, camera: false, notifications: false, location: false }));
+            document.getElementById("statusMsg").innerText = "Skipping configuration. Redirecting...";
+
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 1000);
+        }
+    </script>
+    <style>
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+    </style>
+</body>
+</html>

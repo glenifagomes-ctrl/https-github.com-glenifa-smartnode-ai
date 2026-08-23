@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Collaboration - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in">
+
+    <!-- NAVIGATION BAR -->
+    <nav></nav>
+
+    <!-- COLLABORATION WORKSPACE CONTAINER -->
+    <div class="container" style="max-width: 1300px; margin-top: 30px;">
+        
+        <div style="display: grid; grid-template-columns: 260px 1fr 340px; gap: 20px;" class="collab-grid-main">
+            
+            <!-- LEFT PANEL: ROOMS SELECTOR -->
+            <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; height: calc(100vh - 160px); overflow: hidden;">
+                <h3 class="card-title" style="font-size: 17px; margin-bottom: 12px;"><i class="fa-solid fa-door-open"></i> Study Rooms</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; overflow-y: auto;" id="collabRoomsContainer">
+                    <!-- Injected dynamically -->
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <h4 style="font-size: 12.5px; font-weight:700; margin-bottom: 8px;">Create New Room</h4>
+                    <input type="text" id="newRoomInput" placeholder="Room title..." style="padding: 8px; font-size: 12px; margin-bottom: 8px; border-radius: 6px;">
+                    <button class="btn btn-primary" onclick="createCollabRoom()" style="width: 100%; padding: 8px; font-size: 12px; border-radius: 6px;">
+                        <i class="fa-solid fa-plus"></i> Create Room
+                    </button>
+                </div>
+            </div>
+
+            <!-- MIDDLE PANEL: CONTEXT CHAT -->
+            <div class="glass-card" style="display: flex; flex-direction: column; height: calc(100vh - 160px); padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 15px;">
+                    <div>
+                        <h3 class="card-title" style="margin-bottom: 0;" id="activeRoomTitle">💬 Room: Java Study Group</h3>
+                        <p style="font-size: 11px; opacity:0.6; margin-top: 2px;" id="activeRoomDesc">Organized by you • 3 classmate(s) online</p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="inviteClassmatePopup()" style="padding: 6px 12px; font-size: 11px; border-radius: 6px;">
+                        <i class="fa-solid fa-user-plus"></i> Invite
+                    </button>
+                </div>
+
+                <!-- CHAT LOG -->
+                <div id="collabChatBox" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 5px; margin-bottom: 15px; background: rgba(0,0,0,0.01); border-radius: 8px; border: 1px solid var(--border-color);">
+                    <!-- Injected dynamically -->
+                </div>
+
+                <!-- INPUT GROUP -->
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="collabChatInput" placeholder="Type messages to team..." style="font-size: 13.5px;" onkeydown="handleChatKeyDown(event)">
+                    <button class="btn btn-primary" onclick="sendCollabMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: GROUP TASKS & FILES -->
+            <div style="display: flex; flex-direction: column; height: calc(100vh - 160px); gap: 20px; overflow-y: auto;">
+                
+                <!-- CHECKLIST WIDGET -->
+                <div class="glass-card" style="padding: 20px; flex: 1.2; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0;">
+                    <h3 class="card-title" style="font-size: 16px; margin-bottom: 10px;"><i class="fa-solid fa-circle-check"></i> Shared Tasks</h3>
+                    
+                    <div id="collabTasksContainer" style="flex-grow: 1; overflow-y: auto; margin-bottom: 10px;">
+                        <!-- Injected dynamically -->
+                    </div>
+
+                    <div style="display: flex; gap: 6px;">
+                        <input type="text" id="newCollabTaskInput" placeholder="Add group task..." style="padding: 8px 12px; font-size: 12px; border-radius: 6px; margin: 0;">
+                        <button class="btn btn-primary" onclick="addCollabTask()" style="padding: 8px 12px; border-radius: 6px;"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                </div>
+
+                <!-- FILE SHARE WIDGET -->
+                <div class="glass-card" style="padding: 20px; flex: 1; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0;">
+                    <h3 class="card-title" style="font-size: 16px; margin-bottom: 10px;"><i class="fa-solid fa-folder-open"></i> Shared Resources</h3>
+                    
+                    <div id="collabFilesContainer" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;">
+                        <!-- Injected dynamically -->
+                    </div>
+
+                    <div>
+                        <input type="file" id="collabFileUploadInput" style="display: none;" onchange="handleCollabFileUpload(event)">
+                        <button class="btn btn-secondary" onclick="document.getElementById('collabFileUploadInput').click()" style="width: 100%; padding: 8px; font-size: 11.5px; border-radius: 6px;">
+                            <i class="fa-solid fa-file-arrow-up"></i> Share Study File
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer></footer>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script>
+        let activeRoom = "Java Study Group";
+
+        const initialCollabRooms = [
+            { name: "Java Study Group", desc: "Organized by you • 3 classmate(s) online", category: "Java" },
+            { name: "Web Dev Team", desc: "Organized by you • 2 classmate(s) online", category: "Web Dev" }
+        ];
+
+        const initialCollabChats = {
+            "Java Study Group": [
+                { sender: "Alex", text: "Hey team, did you finish reading the OOP Inheritance slide?" },
+                { sender: "Sarah", text: "Yes! The concept of dynamic polymorphism overrides makes total sense now." },
+                { sender: "Alex", text: "Glenifa, are you generating the Java practice quiz today?" }
+            ],
+            "Web Dev Team": [
+                { sender: "Sarah", text: "Hey, did you upload the Flexbox CSS cheat sheets to the Drive?" }
+            ]
+        };
+
+        const initialCollabTasks = {
+            "Java Study Group": [
+                { text: "Complete Java OOP Notes summary", done: true },
+                { text: "Generate practice exam questions", done: false },
+                { text: "Perform OCR parsing on lecture code screenshot", done: false }
+            ],
+            "Web Dev Team": [
+                { text: "Prepare Flexbox CSS cheatsheet", done: false },
+                { text: "Review async await API quiz questions", done: false }
+            ]
+        };
+
+        const initialCollabFiles = {
+            "Java Study Group": [
+                { name: "Syllabus_Computer_Science_101.docx", size: "240 KB" },
+                { name: "Java_OOP_Cheat_Sheet.pdf", size: "890 KB" }
+            ],
+            "Web Dev Team": [
+                { name: "CSS_Flexbox_Reference.txt", size: "12 KB" }
+            ]
+        };
+
+        window.onload = function() {
+            if (!localStorage.getItem("collabRooms")) {
+                localStorage.setItem("collabRooms", JSON.stringify(initialCollabRooms));
+            }
+            if (!localStorage.getItem("collabChatLogs")) {
+                localStorage.setItem("collabChatLogs", JSON.stringify(initialCollabChats));
+            }
+            if (!localStorage.getItem("collabTasks")) {
+                localStorage.setItem("collabTasks", JSON.stringify(initialCollabTasks));
+            }
+            if (!localStorage.getItem("collabFiles")) {
+                localStorage.setItem("collabFiles", JSON.stringify(initialCollabFiles));
+            }
+
+            renderCollabRooms();
+            loadActiveRoomCollabData();
+        };
+
+        function getRooms() { return JSON.parse(localStorage.getItem("collabRooms")); }
+        function getChats() { return JSON.parse(localStorage.getItem("collabChatLogs")); }
+        function getTasks() { return JSON.parse(localStorage.getItem("collabTasks")); }
+        function getFiles() { return JSON.parse(localStorage.getItem("collabFiles")); }
+
+        function saveRooms(data) { localStorage.setItem("collabRooms", JSON.stringify(data)); renderCollabRooms(); }
+        function saveChats(data) { localStorage.setItem("collabChatLogs", JSON.stringify(data)); loadActiveRoomCollabData(); }
+        function saveTasks(data) { localStorage.setItem("collabTasks", JSON.stringify(data)); loadActiveRoomCollabData(); }
+        function saveFiles(data) { localStorage.setItem("collabFiles", JSON.stringify(data)); loadActiveRoomCollabData(); }
+
+        function renderCollabRooms() {
+            const rooms = getRooms();
+            const container = document.getElementById("collabRoomsContainer");
+            container.innerHTML = "";
+
+            rooms.forEach(room => {
+                const item = document.createElement("div");
+                item.className = "checklist-item";
+                item.style.padding = "10px 14px";
+                item.style.cursor = "pointer";
+                item.style.justifyContent = "space-between";
+                if (room.name === activeRoom) {
+                    item.style.borderColor = "var(--accent)";
+                    item.style.background = "var(--accent-light)";
+                }
+
+                item.onclick = () => {
+                    activeRoom = room.name;
+                    renderCollabRooms();
+                    loadActiveRoomCollabData();
+                };
+
+                item.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-door-open" style="color:var(--accent);"></i>
+                        <span style="font-size:12.5px; font-weight:600; color: var(--text-dark);">${room.name}</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function createCollabRoom() {
+            const input = document.getElementById("newRoomInput");
+            const name = input.value.trim();
+            if (!name) return;
+
+            const rooms = getRooms();
+            if (rooms.some(r => r.name.toLowerCase() === name.toLowerCase())) {
+                alert("A room with that title already exists.");
+                return;
+            }
+
+            rooms.push({
+                name: name,
+                desc: "Organized by you • 0 classmate(s) online",
+                category: "General"
+            });
+
+            const chats = getChats();
+            chats[name] = [{ sender: "System", text: `Room '${name}' created. Invite classmates to collaborate!` }];
+
+            const tasks = getTasks();
+            tasks[name] = [];
+
+            const files = getFiles();
+            files[name] = [];
+
+            saveRooms(rooms);
+            localStorage.setItem("collabChatLogs", JSON.stringify(chats));
+            localStorage.setItem("collabTasks", JSON.stringify(tasks));
+            localStorage.setItem("collabFiles", JSON.stringify(files));
+
+            activeRoom = name;
+            input.value = "";
+            renderCollabRooms();
+            loadActiveRoomCollabData();
+
+            showAppSmartToast("Room Created", `🤝 Joined new collaboration study room: ${name}`);
+        }
+
+        function loadActiveRoomCollabData() {
+            document.getElementById("activeRoomTitle").innerText = `💬 Room: ${activeRoom}`;
+            
+            const rooms = getRooms();
+            const roomObj = rooms.find(r => r.name === activeRoom);
+            document.getElementById("activeRoomDesc").innerText = roomObj ? roomObj.desc : "Organized by you";
+
+            // Chat Box
+            const chats = getChats();
+            const chatBox = document.getElementById("collabChatBox");
+            chatBox.innerHTML = "";
+
+            const messages = chats[activeRoom] || [];
+            if (messages.length === 0) {
+                chatBox.innerHTML = `<div style="text-align:center; padding:30px; font-size:12px; opacity:0.6;">No messages in this chat.</div>`;
+            } else {
+                messages.forEach(msg => {
+                    const bubble = document.createElement("div");
+                    bubble.style.padding = "8px 12px";
+                    bubble.style.borderRadius = "8px";
+                    bubble.style.maxWidth = "80%";
+                    bubble.style.fontSize = "12.5px";
+                    bubble.style.marginBottom = "4px";
+
+                    if (msg.sender === "You") {
+                        bubble.style.background = "var(--accent)";
+                        bubble.style.color = "white";
+                        bubble.style.alignSelf = "flex-end";
+                        bubble.innerHTML = `<strong>You:</strong> ${msg.text}`;
+                    } else if (msg.sender === "System") {
+                        bubble.style.background = "rgba(0,0,0,0.03)";
+                        bubble.style.color = "var(--text-muted)";
+                        bubble.style.alignSelf = "center";
+                        bubble.style.fontSize = "11px";
+                        bubble.style.fontStyle = "italic";
+                        bubble.innerText = msg.text;
+                    } else {
+                        bubble.style.background = document.body.classList.contains("dark-mode") ? "#1e293b" : "white";
+                        bubble.style.border = "1px solid var(--border-color)";
+                        bubble.style.alignSelf = "flex-start";
+                        bubble.style.color = "var(--text-dark)";
+                        bubble.innerHTML = `<strong>${msg.sender}:</strong> ${msg.text}`;
+                    }
+                    chatBox.appendChild(bubble);
+                });
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Tasks List
+            const tasks = getTasks();
+            const taskContainer = document.getElementById("collabTasksContainer");
+            taskContainer.innerHTML = "";
+
+            const activeTasks = tasks[activeRoom] || [];
+            if (activeTasks.length === 0) {
+                taskContainer.innerHTML = `<div style="text-align:center; padding:15px; font-size:12px; opacity:0.6;">No group tasks assigned.</div>`;
+            } else {
+                activeTasks.forEach((task, index) => {
+                    const item = document.createElement("div");
+                    item.className = `checklist-item ${task.done ? 'checked' : ''}`;
+                    item.style.padding = "8px 12px";
+                    item.style.justifyContent = "space-between";
+
+                    item.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:10px; flex-grow:1;">
+                            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone(${index})">
+                            <span style="font-size:12.5px; color: var(--text-dark);">${task.text}</span>
+                        </div>
+                        <button onclick="deleteCollabTask(${index})" style="border:none; background:transparent; color:#ff7675; cursor:pointer; font-size:11.5px; padding:2px;"><i class="fa-solid fa-trash-can"></i></button>
+                    `;
+                    taskContainer.appendChild(item);
+                });
+            }
+
+            // Files List
+            const files = getFiles();
+            const filesContainer = document.getElementById("collabFilesContainer");
+            filesContainer.innerHTML = "";
+
+            const activeFiles = files[activeRoom] || [];
+            if (activeFiles.length === 0) {
+                filesContainer.innerHTML = `<div style="text-align:center; padding:15px; font-size:12px; opacity:0.6;">No shared documents.</div>`;
+            } else {
+                activeFiles.forEach((file, index) => {
+                    const item = document.createElement("div");
+                    item.className = "checklist-item";
+                    item.style.padding = "6px 12px";
+                    item.style.justifyContent = "space-between";
+
+                    item.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
+                            <i class="fa-solid fa-file-invoice" style="color:var(--accent);"></i>
+                            <div style="text-align: left;">
+                                <h6 style="font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px; color: var(--text-dark);">${file.name}</h6>
+                                <span style="font-size:9.5px; opacity:0.6; color: var(--text-muted);">Size: ${file.size}</span>
+                            </div>
+                        </div>
+                        <button onclick="downloadSharedCollabFile('${file.name}')" style="border:none; background:transparent; color:var(--accent); cursor:pointer; font-size:12.5px; padding:2px;"><i class="fa-solid fa-download"></i></button>
+                    `;
+                    filesContainer.appendChild(item);
+                });
+            }
+        }
+
+        function handleChatKeyDown(e) {
+            if (e.key === "Enter") {
+                sendCollabMessage();
+            }
+        }
+
+        function sendCollabMessage() {
+            const input = document.getElementById("collabChatInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chats = getChats();
+            const log = chats[activeRoom] || [];
+            log.push({ sender: "You", text: text });
+            chats[activeRoom] = log;
+            saveChats(chats);
+
+            input.value = "";
+
+            setTimeout(() => {
+                const responses = {
+                    "java": [
+                        "Dynamic dispatch resolves overridden methods at runtime depending on target objects.",
+                        "Yep, that inheritance contract must use super() calls on constructors.",
+                        "Let's consult the AI summary guide inside notes."
+                    ],
+                    "flexbox": [
+                        "CSS flex-direction flips align-items cross axis alignment definitions.",
+                        "Flex-grow allows components to stretch and take unused layout areas."
+                    ],
+                    "default": [
+                        "Good conceptual breakdown! Let's save that note.",
+                        "I am studying quiz questions now.",
+                        "Let's meet at the library to review notes together."
+                    ]
+                };
+
+                let key = "default";
+                const low = text.toLowerCase();
+                if (low.includes("java") || low.includes("oop") || low.includes("subclass")) key = "java";
+                else if (low.includes("flexbox") || low.includes("css") || low.includes("center")) key = "flexbox";
+
+                const pool = responses[key];
+                const replyText = pool[Math.floor(Math.random() * pool.length)];
+                const replier = Math.random() > 0.5 ? "Alex" : "Sarah";
+
+                log.push({ sender: replier, text: replyText });
+                chats[activeRoom] = log;
+                saveChats(chats);
+
+                showAppSmartToast("Group Chat Message", `💬 **${replier}** replied in '${activeRoom}'`);
+            }, 1200);
+        }
+
+        function addCollabTask() {
+            const input = document.getElementById("newCollabTaskInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            const tasks = getTasks();
+            const list = tasks[activeRoom] || [];
+            list.push({ text: text, done: false });
+            tasks[activeRoom] = list;
+            saveTasks(tasks);
+
+            input.value = "";
+            showAppSmartToast("Task Registered", "Added room objective checklist!");
+        }
+
+        function toggleTaskDone(idx) {
+            const tasks = getTasks();
+            const list = tasks[activeRoom] || [];
+            list[idx].done = !list[idx].done;
+            tasks[activeRoom] = list;
+            saveTasks(tasks);
+            showAppSmartToast("Task Updated", "Group checklist updated.");
+        }
+
+        function deleteCollabTask(idx) {
+            const tasks = getTasks();
+            const list = tasks[activeRoom] || [];
+            list.splice(idx, 1);
+            tasks[activeRoom] = list;
+            saveTasks(tasks);
+            showAppSmartToast("Task Removed", "Deleted group objective.");
+        }
+
+        function handleCollabFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const files = getFiles();
+            const list = files[activeRoom] || [];
+            
+            const sizeMB = file.size / (1024 * 1024);
+            const sizeDisplay = sizeMB > 1.0 ? sizeMB.toFixed(1) + " MB" : (file.size / 1024).toFixed(0) + " KB";
+
+            list.push({
+                name: file.name,
+                size: sizeDisplay
+            });
+
+            files[activeRoom] = list;
+            saveFiles(files);
+            showAppSmartToast("File Shared", `Shared study document '${file.name}' with the team!`);
+        }
+
+        function downloadSharedCollabFile(name) {
+            alert(`📥 Downloading shared resource file '${name}' (Simulated local dispatch complete).`);
+        }
+
+        function inviteClassmatePopup() {
+            const user = prompt("Enter classmate's email address or student profile handle to invite:");
+            if (!user) return;
+
+            showAppSmartToast("Sending Invitation", `Dispatching room join code to: ${user}...`);
+
+            setTimeout(() => {
+                const rooms = getRooms();
+                const room = rooms.find(r => r.name === activeRoom);
+                if (room) {
+                    room.desc = room.desc.replace(/(\d+) classmate/, (m, num) => (parseInt(num) + 1) + " classmate");
+                }
+                saveRooms(rooms);
+                showAppSmartToast("Classmate Invited", `✅ ${user} successfully added to room '${activeRoom}'!`);
+            }, 1500);
+        }
+    </script>
+
+    <style>
+        .collab-grid-main {
+            grid-template-columns: 260px 1fr 340px !important;
+        }
+        @media (max-width: 1100px) {
+            .collab-grid-main {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</body>
+</html>

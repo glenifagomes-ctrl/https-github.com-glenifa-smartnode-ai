@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in">
+
+    <!-- NAVIGATION BAR -->
+    <nav></nav>
+
+    <!-- SETTINGS WORKSPACE CONTAINER -->
+    <div class="container" style="max-width: 1000px; margin-top: 30px;">
+        
+        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px;" class="settings-grid">
+            
+            <!-- LEFT PANEL: STUDENT INFORMATION -->
+            <div class="glass-card" style="padding: 30px;">
+                <h3 class="card-title"><i class="fa-solid fa-user-gear"></i> Student Profile</h3>
+                <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 20px;">Manage personal study targets and custom goals.</p>
+                
+                <form onsubmit="handleSaveProfile(event)">
+                    <div class="form-group">
+                        <label>Student Name</label>
+                        <input type="text" id="profileName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Registered Email</label>
+                        <input type="email" id="profileEmail" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Registered Phone</label>
+                        <input type="text" id="profilePhone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Active Study Goal</label>
+                        <select id="profileGoal" style="padding: 10px; font-size:13.5px; border-radius: 8px;">
+                            <option value="Java OOP Programming">Java OOP Programming</option>
+                            <option value="Web Development">Web Development</option>
+                            <option value="Machine Learning">Machine Learning</option>
+                            <option value="General Studies">General Studies</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 10px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Update Profile
+                    </button>
+                </form>
+            </div>
+
+            <!-- RIGHT PANEL: API KEY KEYS & ACCENT COLOR -->
+            <div>
+                <!-- GENERAL SETTINGS -->
+                <div class="glass-card" style="padding: 30px; margin-bottom: 20px;">
+                    <h3 class="card-title"><i class="fa-solid fa-sliders"></i> System Customization</h3>
+                    <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 20px;">Change theme color profiles and visual layouts.</p>
+
+                    <!-- Theme Hue Control (Original Hue selection functionality) -->
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 8px;">
+                            <span>Brand Hue Color:</span>
+                            <span id="hueValLabel" style="color: var(--accent);">24</span>
+                        </div>
+                        <input type="range" id="themeHueSlider" min="0" max="360" value="24" style="cursor: pointer; padding: 0; height: 6px; accent-color: var(--accent);" oninput="onHueSliderInput(this.value)">
+                    </div>
+
+                    <!-- Theme Toggler -->
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <button class="btn btn-secondary" onclick="toggleGlobalTheme()" style="width: 100%; padding: 10px; font-size: 13px;">
+                            <i class="fa-solid fa-circle-half-stroke"></i> Toggle Dark Mode
+                        </button>
+                    </div>
+                </div>
+
+                <!-- API CREDENTIALS -->
+                <div class="glass-card" style="padding: 30px; margin-bottom: 0;">
+                    <h3 class="card-title"><i class="fa-solid fa-key"></i> Developer API Settings</h3>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">Unlocks full generative summaries, language translations, and drawings analysis.</p>
+
+                    <form onsubmit="handleSaveAPISettings(event)">
+                        <div class="form-group">
+                            <label>AI Service Provider</label>
+                            <select id="apiProviderSelect" onchange="toggleModelOptions(this.value)" style="padding: 10px; font-size:13.5px; border-radius: 8px;">
+                                <option value="local">Local Simulated Engine (Offline)</option>
+                                <option value="gemini">Google Gemini API</option>
+                                <option value="openai">OpenAI API</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="modelSelectContainer" style="display: none;">
+                            <label>AI Model Endpoint</label>
+                            <select id="apiModelSelect" style="padding: 10px; font-size:13.5px; border-radius: 8px;">
+                                <!-- Option tags injected dynamically -->
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="apiKeyContainer" style="display: none;">
+                            <label>Security API Key</label>
+                            <input type="password" id="apiKeyInput" placeholder="Enter key: e.g. AIzaSy..." style="padding: 10px; font-size:13.5px; border-radius: 8px;">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 10px;">
+                            <i class="fa-solid fa-shield-check"></i> Register Key Credentials
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer></footer>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script src="js/ai-helper.js"></script>
+    <script>
+        window.onload = function() {
+            // Populate profile forms
+            const user = JSON.parse(localStorage.getItem("user") || "{}");
+            document.getElementById("profileName").value = user.name || "Student";
+            document.getElementById("profileEmail").value = user.email || "student@smartnote.ai";
+            document.getElementById("profilePhone").value = user.phone || "+1 (555) 0199";
+            document.getElementById("profileGoal").value = user.goal || "Java OOP Programming";
+
+            // Restore key parameters
+            const config = AIHelper.getConfig();
+            document.getElementById("apiProviderSelect").value = config.provider;
+            document.getElementById("apiKeyInput").value = config.apiKey;
+            
+            toggleModelOptions(config.provider);
+            document.getElementById("apiModelSelect").value = config.model;
+
+            // Restore theme parameters
+            const settings = JSON.parse(localStorage.getItem("settings") || "{}");
+            const hue = settings.themeHue || 24;
+            document.getElementById("themeHueSlider").value = hue;
+            document.getElementById("hueValLabel").innerText = hue;
+        };
+
+        function onHueSliderInput(val) {
+            document.getElementById("hueValLabel").innerText = val;
+            document.documentElement.style.setProperty('--h', val);
+            
+            const settings = JSON.parse(localStorage.getItem("settings") || "{}");
+            settings.themeHue = parseInt(val);
+            localStorage.setItem("settings", JSON.stringify(settings));
+        }
+
+        function toggleModelOptions(provider) {
+            const modelSelect = document.getElementById("apiModelSelect");
+            const modelContainer = document.getElementById("modelSelectContainer");
+            const keyContainer = document.getElementById("apiKeyContainer");
+
+            modelSelect.innerHTML = "";
+
+            if (provider === "local") {
+                modelContainer.style.display = "none";
+                keyContainer.style.display = "none";
+            } else if (provider === "gemini") {
+                modelContainer.style.display = "block";
+                keyContainer.style.display = "block";
+                
+                const models = [
+                    { val: "gemini-2.5-flash", name: "gemini-2.5-flash (Standard)" },
+                    { val: "gemini-2.5-pro", name: "gemini-2.5-pro (High reasoning)" }
+                ];
+                models.forEach(m => {
+                    const opt = document.createElement("option");
+                    opt.value = m.val;
+                    opt.innerText = m.name;
+                    modelSelect.appendChild(opt);
+                });
+            } else if (provider === "openai") {
+                modelContainer.style.display = "block";
+                keyContainer.style.display = "block";
+                
+                const models = [
+                    { val: "gpt-4o-mini", name: "gpt-4o-mini (Speedy)" },
+                    { val: "gpt-4o", name: "gpt-4o (Premium)" }
+                ];
+                models.forEach(m => {
+                    const opt = document.createElement("option");
+                    opt.value = m.val;
+                    opt.innerText = m.name;
+                    modelSelect.appendChild(opt);
+                });
+            }
+        }
+
+        function handleSaveProfile(e) {
+            e.preventDefault();
+
+            const name = document.getElementById("profileName").value.trim();
+            const email = document.getElementById("profileEmail").value.trim();
+            const phone = document.getElementById("profilePhone").value.trim();
+            const goal = document.getElementById("profileGoal").value;
+
+            const user = JSON.parse(localStorage.getItem("user") || "{}");
+            user.name = name;
+            user.email = email;
+            user.phone = phone;
+            user.goal = goal;
+
+            localStorage.setItem("user", JSON.stringify(user));
+            showAppSmartToast("Profile Updated", "✅ Student details saved successfully in local cache.");
+        }
+
+        function handleSaveAPISettings(e) {
+            e.preventDefault();
+
+            const provider = document.getElementById("apiProviderSelect").value;
+            const model = document.getElementById("apiModelSelect").value;
+            const key = document.getElementById("apiKeyInput").value.trim();
+
+            if (provider !== "local" && !key) {
+                alert("Please insert a valid security API key for chosen provider.");
+                return;
+            }
+
+            AIHelper.saveConfig(provider, key, model);
+            
+            // Sync with profile object
+            const user = JSON.parse(localStorage.getItem("user") || "{}");
+            user.aiProvider = provider;
+            user.aiApiKey = key;
+            user.aiModel = model;
+            localStorage.setItem("user", JSON.stringify(user));
+
+            showAppSmartToast("Credentials Registered", `🔑 Provider set to: ${provider.toUpperCase()}`);
+        }
+    </script>
+    <style>
+        .settings-grid {
+            grid-template-columns: 1fr 1.2fr !important;
+        }
+        @media (max-width: 900px) {
+            .settings-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</body>
+</html>

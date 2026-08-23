@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout Confirmation - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in" style="justify-content: center; align-items: center; min-height: 100vh;">
+
+    <!-- LOGOUT BOX -->
+    <div style="width: 100%; max-width: 440px; padding: 20px; z-index: 2; text-align: center;">
+        <div class="glass-card" style="padding: 40px; margin-bottom: 0;">
+            <div style="font-size: 54px; margin-bottom: 20px;">🚪</div>
+            <h2 style="font-family: 'Outfit'; font-size: 26px; font-weight: 800; color: var(--accent-hover); margin-bottom: 8px;">Logout Profile</h2>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 25px;">Are you sure you want to end your active study workspace session?</p>
+            
+            <button class="btn btn-primary" onclick="confirmLogout()" style="width: 100%; padding: 12px; margin-bottom: 12px; background: #ef4444; color: white;">
+                Yes, Sign Out
+            </button>
+            <button class="btn btn-secondary" onclick="goBack()" style="width: 100%; padding: 10px;">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        window.onload = function() {
+            const settings = JSON.parse(localStorage.getItem("settings") || "{}");
+            if (settings.dark) document.body.classList.add("dark-mode");
+            if (settings.themeHue) document.documentElement.style.setProperty('--h', settings.themeHue);
+        };
+
+        function confirmLogout() {
+            // Clear session variables
+            sessionStorage.removeItem("isLoggedIn");
+            sessionStorage.removeItem("loggedIn");
+            localStorage.removeItem("isLoggedIn");
+            localStorage.removeItem("loggedIn");
+
+            alert("🔒 Session cleared. Redirecting to landing page...");
+            window.location.href = "index.html";
+        }
+
+        function goBack() {
+            window.location.href = "dashboard.html";
+        }
+    </script>
+    <script src="js/navbar.js"></script>
+</body>
+</html>

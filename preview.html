@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Summary - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in">
+
+    <!-- PREVIEW CONTAINER -->
+    <div class="container" style="max-width: 900px; margin-top: 30px;">
+        
+        <div style="display: flex; flex-direction: column; gap: 25px;">
+            
+            <!-- HEADING -->
+            <div class="glass-card" style="text-align: center; padding: 30px; background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08) 0%, rgba(var(--accent-rgb), 0.01) 100%);">
+                <h2 style="font-family: 'Outfit'; font-size: 32px; font-weight: 800; color: var(--accent-hover); margin-bottom: 8px;">Generated AI Summary</h2>
+                <p style="font-size: 14.0px; color: var(--text-muted); max-width: 600px; margin: auto;">Review your generated note summary. Print, export, or save it to your study folders.</p>
+            </div>
+
+            <!-- SUMMARY PREVIEW BOARD -->
+            <div class="glass-card" style="padding: 35px; line-height: 1.8; font-size: 15px; color: var(--text-dark); background: #fffdfc;" id="previewContentCard">
+                <div id="previewTextBody" style="white-space: pre-wrap;">
+                    (Loading summary notes context...)
+                </div>
+            </div>
+
+            <!-- ACTION TRIGGERS -->
+            <div class="glass-card" style="padding: 20px;">
+                <h4 style="font-size: 12.5px; font-weight: 700; color: var(--accent-hover); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.8px;">Export & Study Actions</h4>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                    <button class="btn btn-secondary" onclick="copyPreviewText()"><i class="fa-solid fa-copy"></i> Copy to Clipboard</button>
+                    <button class="btn btn-secondary" onclick="printPreviewPage()"><i class="fa-solid fa-print"></i> Print Summary</button>
+                    <button class="btn btn-secondary" onclick="savePreviewToNotes()"><i class="fa-solid fa-floppy-disk"></i> Save to Notes Collection</button>
+                    <button class="btn btn-primary" onclick="window.location.href='email.html'"><i class="fa-solid fa-envelope"></i> Share by Email</button>
+                    <button class="btn btn-primary" onclick="window.location.href='drive.html'"><i class="fa-solid fa-cloud"></i> Upload to Drive</button>
+                    <button class="btn btn-secondary" onclick="exportToTextFile()"><i class="fa-solid fa-file-arrow-down"></i> Download Text</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script>
+        let currentSummary = "";
+
+        window.onload = function() {
+            currentSummary = localStorage.getItem("currentSummary") || 
+                `### 🧠 Core Java OOP Overview\n\n1. **Data Encapsulation:** Exposing public getter/setter methods to modify private variables safely.\n2. **Class Inheritance:** Subclass parameters reuse parent class attributes using the "extends" keyword.\n3. **Method Overriding:** Declaring subclass methods sharing identical signatures to override parent templates.\n\n*Review this notes sheet for midterm preparation.*`;
+            
+            document.getElementById("previewTextBody").innerText = currentSummary;
+        };
+
+        function copyPreviewText() {
+            navigator.clipboard.writeText(currentSummary).then(() => {
+                showAppSmartToast("Copied!", "Summary copied to clipboard successfully.");
+            });
+        }
+
+        function printPreviewPage() {
+            window.print();
+        }
+
+        function savePreviewToNotes() {
+            const notes = JSON.parse(localStorage.getItem("savedNotesCollection") || "[]");
+            const newNote = {
+                id: Date.now(),
+                title: "📚 Compiled AI Summary Notes",
+                content: currentSummary.replace(/\n/g, '<br>'),
+                date: new Date().toLocaleDateString()
+            };
+            notes.push(newNote);
+            localStorage.setItem("savedNotesCollection", JSON.stringify(notes));
+            showAppSmartToast("Saved to Notes", "✅ Summary saved to study notes successfully!");
+            
+            setTimeout(() => {
+                window.location.href = `editor.html?noteId=${newNote.id}`;
+            }, 1000);
+        }
+
+        function exportToTextFile() {
+            const blob = new Blob([currentSummary], { type: "text/plain; charset=UTF-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "compiled_summary_notes.txt";
+            a.click();
+            showAppSmartToast("Text Exported", "Document downloaded successfully!");
+        }
+    </script>
+    <style>
+        .dark-mode #previewContentCard {
+            background: #1c1817;
+            color: #f0e6e2;
+        }
+
+        @media print {
+            nav, footer, .btn, .card-title, .glass-card:last-child {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            #previewContentCard {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+                color: black !important;
+            }
+        }
+    </style>
+</body>
+</html>

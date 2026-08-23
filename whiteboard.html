@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whiteboard - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in">
+
+    <!-- NAVIGATION BAR -->
+    <nav></nav>
+
+    <!-- MAIN WHITEBOARD CANVAS -->
+    <div class="container" style="max-width: 1300px; margin-top: 30px;">
+        
+        <div style="display: grid; grid-template-columns: 1fr 340px; gap: 20px;" class="whiteboard-grid-main">
+            
+            <!-- LEFT PANEL: CANVAS WRAPPER -->
+            <div style="display: flex; flex-direction: column; height: calc(100vh - 160px);">
+                
+                <!-- CANVAS TOOLBAR -->
+                <div class="glass-card" style="padding: 10px 15px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    
+                    <!-- Drawing Tools -->
+                    <button class="btn btn-secondary" onclick="setCanvasTool('brush')" style="padding: 6px 12px; font-size: 12px;" id="tool-brush" title="Freehand Brush">
+                        <i class="fa-solid fa-paintbrush"></i> Brush
+                    </button>
+                    <button class="btn btn-secondary" onclick="setCanvasTool('line')" style="padding: 6px 12px; font-size: 12px;" id="tool-line" title="Straight Line">
+                        <i class="fa-solid fa-lines-leaning"></i> Line
+                    </button>
+                    <button class="btn btn-secondary" onclick="setCanvasTool('rect')" style="padding: 6px 12px; font-size: 12px;" id="tool-rect" title="Rectangle Shape">
+                        <i class="fa-regular fa-square"></i> Rectangle
+                    </button>
+                    <button class="btn btn-secondary" onclick="setCanvasTool('circle')" style="padding: 6px 12px; font-size: 12px;" id="tool-circle" title="Circle Shape">
+                        <i class="fa-regular fa-circle"></i> Circle
+                    </button>
+                    <button class="btn btn-secondary" onclick="setCanvasTool('eraser')" style="padding: 6px 12px; font-size: 12px;" id="tool-eraser" title="Eraser Brush">
+                        <i class="fa-solid fa-eraser"></i> Eraser
+                    </button>
+                    
+                    <span style="width: 1px; height: 18px; background: var(--border-color); margin: 0 4px;"></span>
+
+                    <!-- Undo & Redo Actions -->
+                    <button class="btn btn-secondary" onclick="undo()" style="padding: 6px 10px; font-size: 12px;" id="btn-undo" title="Undo Last Change" disabled>
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                    <button class="btn btn-secondary" onclick="redo()" style="padding: 6px 10px; font-size: 12px;" id="btn-redo" title="Redo Change" disabled>
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+
+                    <span style="width: 1px; height: 18px; background: var(--border-color); margin: 0 4px;"></span>
+
+                    <span style="font-size:11.5px; opacity:0.7;">Color:</span>
+                    <input type="color" id="canvasBrushColor" value="#c97b63" style="width:36px; height:28px; padding:2px; border-radius:4px; cursor:pointer;" onchange="onBrushColorChanged(this.value)">
+
+                    <span style="font-size:11.5px; opacity:0.7;">Weight:</span>
+                    <select id="canvasBrushWeight" style="width: 65px; padding: 4px; font-size:11.5px;" onchange="onBrushWeightChanged(this.value)">
+                        <option value="2">2px</option>
+                        <option value="4" selected>4px</option>
+                        <option value="8">8px</option>
+                        <option value="12">12px</option>
+                    </select>
+
+                    <button class="btn btn-danger" onclick="clearCanvasSheet()" style="padding: 6px 12px; font-size: 12px; margin-left: auto;">
+                        <i class="fa-solid fa-trash-can"></i> Clear
+                    </button>
+                </div>
+
+                <!-- CANVAS SHEET -->
+                <div class="glass-card" style="flex-grow: 1; border-top-left-radius: 0; border-top-right-radius: 0; margin-bottom: 0; padding: 0; position: relative; overflow: hidden; background: #fafafa;">
+                    <canvas id="whiteboardSheet"></canvas>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: GEMINI VISION ANALYSIS -->
+            <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; height: calc(100vh - 160px); overflow-y: auto; margin-bottom:0;">
+                <h3 class="card-title" style="font-size: 17px; margin-bottom: 10px;"><i class="fa-solid fa-expand"></i> Canvas Vision</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Send screenshot drawings to Gemini API keys for analysis reviews.</p>
+
+                <!-- VISION ACTION -->
+                <button class="btn btn-primary" onclick="analyseCanvasSketch()" style="width: 100%; padding: 10px; font-size: 12.5px; margin-bottom: 15px;" id="visionBtn">
+                    <i class="fa-solid fa-binoculars"></i> Analyse Drawings
+                </button>
+
+                <!-- VISION OUTPUT DISPLAY -->
+                <div style="flex-grow: 1; display: flex; flex-direction: column;">
+                    <h4 style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px;">Analysis Explanations</h4>
+                    <div id="visionWorkspaceOutput" style="flex-grow: 1; font-size: 11.5px; background: rgba(0,0,0,0.01); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; overflow-y: auto; line-height: 1.6; min-height: 120px;">
+                        Draw a chart formula or workflow, then click "Analyse Drawings" to generate explanations.
+                    </div>
+                    
+                    <button class="btn btn-secondary" id="saveVisionOutputBtn" onclick="saveVisionOutputToNotes()" style="width: 100%; padding: 6px; font-size: 11.5px; border-radius: 6px; margin-top: 8px; display: none;">
+                        <i class="fa-solid fa-file-import"></i> Save to Notes
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer></footer>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script src="js/ai-helper.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        let canvas = document.getElementById("whiteboardSheet");
+        let ctx = canvas.getContext("2d");
+        
+        let isDrawing = false;
+        let activeTool = "brush"; // "brush", "line", "rect", "circle", or "eraser"
+        let brushColor = "#c97b63";
+        let brushWeight = 4;
+        
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let lastY = 0;
+        
+        let snapshot = null;
+        let recentVisionOutput = "";
+
+        // Undo & Redo state stacks
+        let undoStack = [];
+        let redoStack = [];
+        const MAX_HISTORY = 20;
+
+        window.onload = function() {
+            resizeCanvasSheet();
+            window.addEventListener("resize", resizeCanvasSheet);
+            
+            // Mouse event hooks
+            canvas.addEventListener("mousedown", startDrawing);
+            canvas.addEventListener("mousemove", drawStroke);
+            canvas.addEventListener("mouseup", stopDrawing);
+            canvas.addEventListener("mouseout", stopDrawing);
+
+            // Touch support for mobiles
+            canvas.addEventListener("touchstart", (e) => {
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                startDrawing({ clientX: touch.clientX, clientY: touch.clientY });
+            });
+            canvas.addEventListener("touchmove", (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                drawStroke({ clientX: touch.clientX, clientY: touch.clientY });
+            });
+            canvas.addEventListener("touchend", stopDrawing);
+
+            setCanvasTool("brush");
+            
+            // Initial snapshot state
+            saveCanvasState();
+        };
+
+        function resizeCanvasSheet() {
+            // Save state before resizing to avoid wipeouts
+            const temp = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.putImageData(temp, 0, 0);
+        }
+
+        /* ================= STATE LOGIC (UNDO/REDO) ================= */
+        function saveCanvasState() {
+            if (undoStack.length >= MAX_HISTORY) {
+                undoStack.shift();
+            }
+            undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+            redoStack = []; // Clear redo stack on new action
+            updateHistoryButtons();
+        }
+
+        function undo() {
+            if (undoStack.length > 1) {
+                const current = undoStack.pop();
+                redoStack.push(current);
+                
+                const previous = undoStack[undoStack.length - 1];
+                ctx.putImageData(previous, 0, 0);
+                updateHistoryButtons();
+                showAppSmartToast("Undo", "Reverted last drawing action.");
+            }
+        }
+
+        function redo() {
+            if (redoStack.length > 0) {
+                const next = redoStack.pop();
+                undoStack.push(next);
+                ctx.putImageData(next, 0, 0);
+                updateHistoryButtons();
+                showAppSmartToast("Redo", "Applied popped snapshot state.");
+            }
+        }
+
+        function updateHistoryButtons() {
+            document.getElementById("btn-undo").disabled = (undoStack.length <= 1);
+            document.getElementById("btn-redo").disabled = (redoStack.length === 0);
+        }
+
+        /* ================= DRAWING APP LOGIC ================= */
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            startX = e.clientX - rect.left;
+            startY = e.clientY - rect.top;
+            lastX = startX;
+            lastY = startY;
+
+            // Capture snapshot of active state for shape dragging preview
+            snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawStroke(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            ctx.lineWidth = brushWeight;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+
+            if (activeTool === "brush") {
+                ctx.strokeStyle = brushColor;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                lastX = x;
+                lastY = y;
+            } else if (activeTool === "eraser") {
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = brushWeight * 3;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                lastX = x;
+                lastY = y;
+            } else {
+                // Shape preview drawing: Restore original frame before drawing preview vectors
+                ctx.putImageData(snapshot, 0, 0);
+                ctx.strokeStyle = brushColor;
+                ctx.beginPath();
+
+                if (activeTool === "line") {
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                } else if (activeTool === "rect") {
+                    const w = x - startX;
+                    const h = y - startY;
+                    ctx.strokeRect(startX, startY, w, h);
+                } else if (activeTool === "circle") {
+                    const radius = Math.sqrt(Math.pow(x - startX, 2) + Math.pow(y - startY, 2));
+                    ctx.arc(startX, startY, radius, 0, 2 * Math.PI);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function stopDrawing() {
+            if (isDrawing) {
+                isDrawing = false;
+                // Save final state into Undo stack
+                saveCanvasState();
+            }
+        }
+
+        function setCanvasTool(tool) {
+            activeTool = tool;
+            
+            // Clean active styling classes
+            const tools = ["brush", "line", "rect", "circle", "eraser"];
+            tools.forEach(t => {
+                document.getElementById(`tool-${t}`).className = "btn btn-secondary";
+            });
+
+            document.getElementById(`tool-${tool}`).className = "btn btn-primary";
+        }
+
+        function onBrushColorChanged(val) {
+            brushColor = val;
+            if (activeTool === "eraser") {
+                setCanvasTool("brush");
+            }
+        }
+
+        function onBrushWeightChanged(val) {
+            brushWeight = parseInt(val);
+        }
+
+        function clearCanvasSheet() {
+            if (confirm("Clear all whiteboard drawings?")) {
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                saveCanvasState();
+                showAppSmartToast("Sheet Cleared", "Whiteboard canvas clean.");
+            }
+        }
+
+        /* ================= GEMINI VISION ================= */
+        async function analyseCanvasSketch() {
+            const btn = document.getElementById("visionBtn");
+            const output = document.getElementById("visionWorkspaceOutput");
+
+            btn.innerHTML = `<span class="loader" style="width:14px; height:14px; border-color: rgba(255,255,255,0.3); border-top-color: white;"></span> Ingestion...`;
+            btn.disabled = true;
+            output.innerHTML = `<div style="text-align:center;"><span class="loader" style="width:20px; height:20px; border-color: rgba(0,0,0,0.1); border-top-color: var(--accent);"></span> Analyzing canvas base64 image...</div>`;
+
+            // Export to base64
+            const imgBase64 = canvas.toDataURL("image/png");
+
+            const prompt = "Inspect this sketch. Translate handwritten letters, outline workflows/diagram nodes, or solve math equations drawn on the white background.";
+            const systemPrompt = "You are a professional image analysis assistant. Provide structural outlines of sketched diagrams or math equations.";
+
+            try {
+                recentVisionOutput = await AIHelper.ask(prompt, systemPrompt, imgBase64);
+                output.innerHTML = marked.parse(recentVisionOutput);
+                document.getElementById("saveVisionOutputBtn").style.display = "block";
+                showAppSmartToast("Vision Complete", "Canvas parsed successfully! Saved output details.");
+            } catch(e) {
+                output.innerText = "Error parsing whiteboard sketch.";
+            }
+
+            btn.innerHTML = `<i class="fa-solid fa-binoculars"></i> Analyse Drawings`;
+            btn.disabled = false;
+        }
+
+        function saveVisionOutputToNotes() {
+            if (!recentVisionOutput) return;
+
+            const notes = JSON.parse(localStorage.getItem("savedNotesCollection") || "[]");
+            const newNote = {
+                id: Date.now(),
+                title: "🎨 Whiteboard Sketch Note",
+                content: `### 🎨 Whiteboard Diagram Explanations\n*Saved on: ${new Date().toLocaleString()}*\n\n${recentVisionOutput}`,
+                date: new Date().toLocaleDateString()
+            };
+            notes.push(newNote);
+            localStorage.setItem("savedNotesCollection", JSON.stringify(notes));
+            
+            showAppSmartToast("Saved to Notes", "✅ Canvas details stored as study notes.");
+            document.getElementById("saveVisionOutputBtn").style.display = "none";
+        }
+    </script>
+    <style>
+        .whiteboard-grid-main {
+            grid-template-columns: 1fr 340px !important;
+        }
+        canvas {
+            cursor: crosshair;
+        }
+        @media (max-width: 950px) {
+            .whiteboard-grid-main {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</body>
+</html>

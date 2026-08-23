@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 SmartNode AI - Premium Study Workspace</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        /* ================= LANDING SPECIFIC HERO STYLES ================= */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+            padding: 80px 6%;
+            min-height: 80vh;
+        }
+
+        .hero-text {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .hero-text h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 52px;
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .hero-text p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-image img {
+            width: 80%;
+            max-width: 450px;
+            animation: floatLogo 5s ease-in-out infinite;
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* ================= TOOLS SECTION ================= */
+        .section-title {
+            text-align: center;
+            margin: 60px 0 40px;
+        }
+
+        .section-title h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            padding: 0 6% 80px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            border-color: rgba(var(--accent-rgb), 0.3);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-card i {
+            font-size: 32px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .feature-card p {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        /* ================= STATISTICS ================= */
+        .stats {
+            background: var(--accent-light);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 60px 8%;
+            text-align: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .stat-box h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 46px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .stat-box p {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 900px) {
+            .hero {
+                flex-direction: column-reverse;
+                text-align: center;
+                padding: 40px 6%;
+            }
+            .hero-text h2 {
+                font-size: 38px;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body class="fade-in">
+
+    <!-- DYNAMIC NAVBAR INJECTED HERE -->
+    <nav></nav>
+
+    <!-- ================= HERO ================= -->
+    <div class="hero">
+        <div class="hero-text">
+            <h2>AI-Powered Study Workspace</h2>
+            <p>SmartNode AI integrates professional document editors, live visual lecture recorders, conceptual canvas whiteboard Vision, interactive mock grading quizzes, and academic synthesis hubs into a single high-performance application shell.</p>
+            
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="window.location.href='dashboard.html'" style="padding: 12px 24px;">
+                    <i class="fa-solid fa-bolt"></i> Enter Workspace (Free)
+                </button>
+                <button class="btn btn-secondary" onclick="window.location.href='settings.html'" style="padding: 12px 24px;">
+                    <i class="fa-solid fa-sliders"></i> Configure AI Provider
+                </button>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png" alt="SmartNode Hero Brain Animation">
+        </div>
+    </div>
+
+    <!-- ================= STATISTICS ================= -->
+    <div class="stats">
+        <div class="stat-box">
+            <h1>100%</h1>
+            <p>Client-Side Privacy</p>
+        </div>
+        <div class="stat-box">
+            <h1>Zero</h1>
+            <p>Cloud Server Costs</p>
+        </div>
+        <div class="stat-box">
+            <h1>Gemini</h1>
+            <p>Multimodal Vision</p>
+        </div>
+        <div class="stat-box">
+            <h1>99.9%</h1>
+            <p>System Speed</p>
+        </div>
+    </div>
+
+    <!-- ================= FEATURES ================= -->
+    <div class="section-title" id="features">
+        <h2>✨ Upgraded Workspace Tools</h2>
+        <p>Everything required for full generative and client-side study optimization.</p>
+    </div>
+
+    <div class="features">
+        <div class="feature-card" onclick="window.location.href='editor.html'">
+            <i class="fa-solid fa-file-signature"></i>
+            <h3>Dynamic Document Editor</h3>
+            <p>Write notes, import PDFs/TXT, and trigger AI to generate summaries, MCQs, or translations instantly.</p>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='voice.html'">
+            <i class="fa-solid fa-microphone-lines"></i>
+            <h3>Animated Voice Visualizer</h3>
+            <p>Record lectures, transcribing spoken speech in real-time, and run AI formatting cleaners immediately.</p>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='quiz.html'">
+            <i class="fa-solid fa-gamepad"></i>
+            <h3>Practice Quiz Zone</h3>
+            <p>Test memory retention via multiple-choice question sets with instant checking and score evaluation.</p>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='whiteboard.html'">
+            <i class="fa-solid fa-palette"></i>
+            <h3>Creative Vision Canvas</h3>
+            <p>Brainstorm sketches on structural grid papers and use Gemini API keys to analyze math or diagram logic.</p>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='research.html'">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+            <h3>Consolidated Research</h3>
+            <p>Synthesize answers from all saved note folders and dictation transcripts via an integrated AI index search.</p>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='dashboard.html'">
+            <i class="fa-solid fa-hourglass-half"></i>
+            <h3>Study Coach & Pomodoro</h3>
+            <p>Concentrate utilizing Pomodoro clocks, track learning achievements, and check custom coaching feedback.</p>
+        </div>
+    </div>
+
+    <!-- DYNAMIC FOOTER INJECTED HERE -->
+    <footer></footer>
+
+    <script src="js/navbar.js"></script>
+</body>
+</html>

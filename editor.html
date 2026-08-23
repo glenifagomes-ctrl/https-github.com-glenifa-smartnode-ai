@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Editor - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- CDNs for Document Ingestion & Markdown -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="fade-in">
+
+    <!-- NAVIGATION BAR -->
+    <nav></nav>
+
+    <!-- MAIN EDITOR WORKSPACE -->
+    <div class="container" style="margin-top: 30px; max-width: 1400px; width: 95%;">
+        
+        <div style="display: grid; grid-template-columns: 280px 1fr 340px; gap: 20px;" class="editor-grid-main">
+            
+            <!-- LEFT PANEL: NOTES ARCHIVE -->
+            <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; height: calc(100vh - 160px); overflow: hidden;">
+                <h3 class="card-title" style="font-size: 17px; margin-bottom: 12px;"><i class="fa-solid fa-note-sticky"></i> My Notes</h3>
+                
+                <button class="btn btn-primary" onclick="createNewNote()" style="width: 100%; padding: 10px; font-size: 12.5px; margin-bottom: 15px;">
+                    <i class="fa-solid fa-plus"></i> New Note
+                </button>
+                
+                <input type="text" id="searchNotesInput" placeholder="Search saved notes..." oninput="renderNotesList()" style="padding: 8px 12px; font-size: 12px; margin-bottom: 12px; border-radius: 6px;">
+                
+                <!-- SAVED NOTES LIST -->
+                <div id="notesListContainer" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;">
+                    <!-- Injected via script -->
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 10px; text-align: center;">
+                    <span style="font-size: 11px; opacity: 0.6;" id="noteCountLabel">0 notes saved</span>
+                </div>
+            </div>
+
+            <!-- MIDDLE AREA: ORIGINAL COMPATIBLE TEXTAREA & LOADERS -->
+            <div style="display: flex; flex-direction: column; height: calc(100vh - 160px);">
+                
+                <!-- TOOLBAR CONTROLS -->
+                <div class="glass-card" style="padding: 10px 15px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    
+                    <!-- File input calling original generateNotes() -->
+                    <input type="file" id="fileInput" accept=".txt,.docx,.pdf,image/*" multiple style="display: none;" onchange="generateNotes()">
+                    <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()" style="padding: 8px 12px; font-size: 12.5px; border-radius: 6px;" title="Load Files">
+                        <i class="fa-solid fa-file-arrow-up"></i> Load Files
+                    </button>
+
+                    <!-- Original summarize() call -->
+                    <button class="btn btn-secondary" onclick="summarize()" style="padding: 8px 12px; font-size: 12.5px; border-radius: 6px;" title="Offline Summary">
+                        <i class="fa-solid fa-compress"></i> Offline Summary
+                    </button>
+
+                    <!-- Original clearAll() call -->
+                    <button class="btn btn-danger" onclick="clearAll()" style="padding: 8px 12px; font-size: 12.5px; border-radius: 6px;" title="Clear Editor">
+                        <i class="fa-solid fa-trash-can"></i> Clear
+                    </button>
+                    
+                    <span style="width: 1px; height: 20px; background: var(--border-color); margin: 0 5px;"></span>
+
+                    <!-- Original status label -->
+                    <span style="font-size: 12px; font-weight: 600; color: var(--accent);" id="status">Ready</span>
+
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;" id="autosaveLabel">Auto-saved</span>
+                </div>
+
+                <!-- COMPATIBLE NOTE TEXTAREA -->
+                <div class="glass-card" style="flex-grow: 1; border-top-left-radius: 0; border-top-right-radius: 0; margin-bottom: 15px; display: flex; flex-direction: column; padding: 20px; overflow: hidden; background: #fffdfc;">
+                    <div style="margin-bottom: 12px; display: flex; justify-content: space-between; gap: 15px; align-items: center;">
+                        <input type="text" id="activeNoteTitle" placeholder="Untitled Note" style="border: none; border-bottom: 1px solid var(--border-color); font-size: 18px; font-weight: 700; border-radius: 0; background: transparent; padding: 4px 0;" oninput="onNoteContentChanged()">
+                        
+                        <div style="display: flex; gap: 6px; align-items: center;">
+                            <select id="folder" style="width: 100px; padding: 6px; font-size: 11.5px; border-radius: 6px; margin: 0;">
+                                <option value="General">General</option>
+                                <option value="Java">Java OOP</option>
+                                <option value="Web">Web Dev</option>
+                            </select>
+                            <select id="language" style="width: 100px; padding: 6px; font-size: 11.5px; border-radius: 6px; margin: 0;">
+                                <option value="English">English</option>
+                                <option value="Spanish">Spanish</option>
+                                <option value="French">French</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="saveNote()" style="padding: 7px 12px; font-size: 12.5px; border-radius: 6px;" title="Save to Server"><i class="fa-solid fa-server"></i> Save Server</button>
+                            <button class="btn btn-primary" onclick="saveActiveNoteLocal()" style="padding: 7px 12px; font-size: 12.5px; border-radius: 6px;" title="Save Local"><i class="fa-solid fa-floppy-disk"></i> Save Local</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Real Textarea matching original scripts -->
+                    <textarea id="note" style="flex-grow: 1; resize: none; border: none; background: transparent; font-family: inherit; font-size: 14.5px; line-height: 1.7; padding: 10px 0; outline: none; color: var(--text-dark);" placeholder="Type note content here..." oninput="onNoteContentChanged()"></textarea>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 10px; font-size: 11px; opacity: 0.7;">
+                        <span id="wordCountLabel">Words: 0</span>
+                        <span id="charCountLabel">Chars: 0</span>
+                    </div>
+                </div>
+
+                <!-- PREVIEW CONTAINER & IMAGE LOADER -->
+                <div class="glass-card" style="padding: 15px 20px; margin-bottom: 0;">
+                    <h4 style="font-size: 13.5px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px;"><i class="fa-solid fa-images"></i> Media Preview Panel</h4>
+                    <div id="preview" style="display: flex; gap: 10px; overflow-x: auto; min-height: 40px; align-items: center;">
+                        <span style="font-size: 12px; opacity: 0.6;">Image OCR drawings and attachments will preview here...</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT PANEL: AI HELPER SLIDE-OUT -->
+            <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; height: calc(100vh - 160px); overflow-y: auto;">
+                <h3 class="card-title" style="font-size: 17px; margin-bottom: 12px;"><i class="fa-solid fa-robot"></i> AI Study Hub</h3>
+                
+                <!-- Summarize Section -->
+                <div style="margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                    <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-compress" style="color: var(--accent);"></i> Smart Summarizer</h4>
+                    <button class="btn btn-primary" onclick="triggerAISummarize()" style="width: 100%; padding: 8px; font-size: 12px; border-radius: 6px;">
+                        Compile Study Summary
+                    </button>
+                </div>
+
+                <!-- Translate Section -->
+                <div style="margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                    <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-language" style="color: var(--accent);"></i> Academic Translator</h4>
+                    <div style="display: flex; gap: 6px;">
+                        <select id="targetLanguage" style="padding: 6px; font-size: 11.5px; border-radius: 6px; margin: 0;">
+                            <option value="Spanish">Spanish</option>
+                            <option value="French">French</option>
+                            <option value="German">German</option>
+                            <option value="Hindi">Hindi</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="triggerAITranslate()" style="padding: 6px 12px; font-size: 12px; border-radius: 6px; flex-shrink: 0;">Translate</button>
+                    </div>
+                </div>
+
+                <!-- Quiz Generator Section -->
+                <div style="margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                    <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-clipboard-question" style="color: var(--accent);"></i> MCQ Generator</h4>
+                    <button class="btn btn-primary" onclick="triggerAIQuizGen()" style="width: 100%; padding: 8px; font-size: 12px; border-radius: 6px;">
+                        Compile Practice Quiz
+                    </button>
+                </div>
+
+                <!-- AI Output Display Box -->
+                <div style="flex-grow: 1; display: flex; flex-direction: column;">
+                    <h4 style="font-size: 12.5px; font-weight: 700; margin-bottom: 6px;">AI Compiled Output</h4>
+                    <div id="aiWorkspaceOutput" style="flex-grow: 1; font-size: 11.5px; background: rgba(0,0,0,0.01); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; overflow-y: auto; line-height: 1.6; min-height: 100px;">
+                        AI analysis prompts will generate here. You can load outputs directly back into your active note document.
+                    </div>
+                    <button class="btn btn-secondary" id="importAIOutputBtn" onclick="importAIOutputToEditor()" style="width: 100%; padding: 6px; font-size: 11.5px; border-radius: 6px; margin-top: 8px; display: none;">
+                        <i class="fa-solid fa-file-import"></i> Import output to note
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script src="js/ai-helper.js"></script>
+    
+    <!-- ORIGINAL SCRIPTS -->
+    <script src="js/generate.js"></script>
+    <script src="js/summarize.js"></script>
+    <script src="js/clear.js"></script>
+    <script src="js/save.js"></script>
+    
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+        let activeNoteId = null;
+        let recentAIOutput = "";
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const noteIdParam = params.get("noteId");
+            
+            loadNotesCollection();
+            
+            if (noteIdParam) {
+                loadNoteIntoEditor(parseInt(noteIdParam));
+            } else {
+                createNewNote();
+            }
+        };
+
+        /* ================= NOTES STORAGE & LISTING ================= */
+        let notesCollection = [];
+
+        function loadNotesCollection() {
+            notesCollection = JSON.parse(localStorage.getItem("savedNotesCollection") || "[]");
+            renderNotesList();
+        }
+
+        function saveNotesCollection() {
+            localStorage.setItem("savedNotesCollection", JSON.stringify(notesCollection));
+            renderNotesList();
+        }
+
+        function renderNotesList() {
+            const container = document.getElementById("notesListContainer");
+            const query = document.getElementById("searchNotesInput").value.toLowerCase();
+            container.innerHTML = "";
+
+            const filtered = notesCollection.filter(note => 
+                note.title.toLowerCase().includes(query) || 
+                note.content.toLowerCase().includes(query)
+            );
+
+            document.getElementById("noteCountLabel").innerText = `${notesCollection.length} note(s) saved`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="text-align:center; font-size:11.5px; opacity:0.6; padding: 20px 0;">No notes found</div>`;
+                return;
+            }
+
+            filtered.forEach(note => {
+                const noteDiv = document.createElement("div");
+                noteDiv.className = "checklist-item";
+                noteDiv.style.padding = "8px 12px";
+                noteDiv.style.justifyContent = "space-between";
+                noteDiv.style.cursor = "pointer";
+                if (note.id === activeNoteId) {
+                    noteDiv.style.borderColor = "var(--accent)";
+                    noteDiv.style.background = "var(--accent-light)";
+                }
+
+                noteDiv.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1; overflow: hidden;" onclick="loadNoteIntoEditor(${note.id})">
+                        <i class="fa-solid fa-file" style="color: var(--accent); font-size: 13px;"></i>
+                        <span style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-dark);">${note.title}</span>
+                    </div>
+                    <button onclick="deleteNote(${note.id}, event)" style="border:none; background:transparent; color:#ef4444; cursor:pointer; font-size:12.0px; padding: 2px;" title="Delete note"><i class="fa-solid fa-trash-can"></i></button>
+                `;
+                container.appendChild(noteDiv);
+            });
+        }
+
+        function createNewNote() {
+            activeNoteId = Date.now();
+            document.getElementById("activeNoteTitle").value = "";
+            document.getElementById("note").value = "";
+            document.getElementById("autosaveLabel").innerText = "New blank note";
+            document.getElementById("preview").innerHTML = '<span style="font-size: 12px; opacity: 0.6;">Image OCR drawings and attachments will preview here...</span>';
+            recentAIOutput = "";
+            document.getElementById("importAIOutputBtn").style.display = "none";
+            
+            if (typeof extractedText !== "undefined") extractedText = "";
+
+            updateWordCount();
+            renderNotesList();
+        }
+
+        function loadNoteIntoEditor(id) {
+            const note = notesCollection.find(n => n.id === id);
+            if (note) {
+                activeNoteId = note.id;
+                document.getElementById("activeNoteTitle").value = note.title;
+                document.getElementById("note").value = note.content;
+                
+                if (typeof extractedText !== "undefined") extractedText = note.content;
+
+                document.getElementById("autosaveLabel").innerText = "Loaded successfully";
+                updateWordCount();
+                renderNotesList();
+            }
+        }
+
+        function saveActiveNoteLocal() {
+            const title = document.getElementById("activeNoteTitle").value.trim() || "Untitled Note";
+            const content = document.getElementById("note").value;
+            
+            const existingIdx = notesCollection.findIndex(n => n.id === activeNoteId);
+            if (existingIdx !== -1) {
+                notesCollection[existingIdx].title = title;
+                notesCollection[existingIdx].content = content;
+                notesCollection[existingIdx].date = new Date().toLocaleDateString();
+            } else {
+                notesCollection.push({
+                    id: activeNoteId,
+                    title: title,
+                    content: content,
+                    date: new Date().toLocaleDateString()
+                });
+            }
+            saveNotesCollection();
+            document.getElementById("autosaveLabel").innerText = "Changes saved!";
+            showAppSmartToast("Note Saved", `Note '${title}' saved successfully!`);
+        }
+
+        function deleteNote(id, event) {
+            event.stopPropagation();
+            const note = notesCollection.find(n => n.id === id);
+            if (!note) return;
+            if (confirm(`Are you sure you want to delete note '${note.title}'?`)) {
+                notesCollection = notesCollection.filter(n => n.id !== id);
+                saveNotesCollection();
+                showAppSmartToast("Note Deleted", `🗑 '${note.title}' deleted from local collection.`);
+                if (activeNoteId === id) {
+                    createNewNote();
+                }
+            }
+        }
+
+        function onNoteContentChanged() {
+            document.getElementById("autosaveLabel").innerText = "Drafting...";
+            updateWordCount();
+            
+            if (window.autosaveTimeout) clearTimeout(window.autosaveTimeout);
+            window.autosaveTimeout = setTimeout(() => {
+                const title = document.getElementById("activeNoteTitle").value.trim();
+                const content = document.getElementById("note").value.trim();
+                if (title !== "" || content !== "") {
+                    saveActiveNoteLocal();
+                }
+            }, 3000);
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById("note").value.trim();
+            const words = text === "" ? 0 : text.split(/\s+/).length;
+            const chars = text.length;
+            
+            document.getElementById("wordCountLabel").innerText = `Words: ${words}`;
+            document.getElementById("charCountLabel").innerText = `Chars: ${chars}`;
+        }
+
+        /* ================= AI HUB WIDGET CONTROLLERS ================= */
+        function getEditorText() {
+            return document.getElementById("note").value.trim();
+        }
+
+        async function triggerAISummarize() {
+            const text = getEditorText();
+            if (text.length < 15) {
+                alert("Please add more text in the editor before generating AI study summaries.");
+                return;
+            }
+
+            document.getElementById("aiWorkspaceOutput").innerHTML = `<div style="text-align:center;"><span class="loader" style="width:20px; height:20px; border-color: rgba(0,0,0,0.1); border-top-color: var(--accent);"></span> Compiling AI study notes...</div>`;
+            document.getElementById("importAIOutputBtn").style.display = "none";
+
+            const prompt = `Perform an advanced study notes summarization, detailing core terms and definitions, on the following note text:\n\n${text}`;
+            try {
+                recentAIOutput = await AIHelper.ask(prompt, "You are a professional study summaries compiler. Return compiled guides strictly using structural HTML markdown elements.");
+                document.getElementById("aiWorkspaceOutput").innerHTML = marked.parse(recentAIOutput);
+                document.getElementById("importAIOutputBtn").style.display = "block";
+                showAppSmartToast("Summary Ready", "AI summary ready! Review and import it into notes.");
+            } catch(e) {
+                document.getElementById("aiWorkspaceOutput").innerText = "Error compiling summary. Please try again.";
+            }
+        }
+
+        async function triggerAITranslate() {
+            const text = getEditorText();
+            const lang = document.getElementById("targetLanguage").value;
+            if (text.length < 15) {
+                alert("Please add text in the editor before translating.");
+                return;
+            }
+
+            document.getElementById("aiWorkspaceOutput").innerHTML = `<div style="text-align:center;"><span class="loader" style="width:20px; height:20px; border-color: rgba(0,0,0,0.1); border-top-color: var(--accent);"></span> Translating content...</div>`;
+            document.getElementById("importAIOutputBtn").style.display = "none";
+
+            const prompt = `Translate the following text to ${lang}. Preserve paragraph structures:\n\n${text}`;
+            try {
+                recentAIOutput = await AIHelper.ask(prompt, `You are a professional language translator. Return the text translated directly to ${lang}.`);
+                document.getElementById("aiWorkspaceOutput").innerHTML = marked.parse(recentAIOutput);
+                document.getElementById("importAIOutputBtn").style.display = "block";
+                showAppSmartToast("Translation Ready", `Text translated to ${lang}!`);
+            } catch(e) {
+                document.getElementById("aiWorkspaceOutput").innerText = "Error translating text. Please check API settings.";
+            }
+        }
+
+        async function triggerAIQuizGen() {
+            const text = getEditorText();
+            if (text.length < 15) {
+                alert("Please add text in the editor to generate practice questions.");
+                return;
+            }
+
+            document.getElementById("aiWorkspaceOutput").innerHTML = `<div style="text-align:center;"><span class="loader" style="width:20px; height:20px; border-color: rgba(0,0,0,0.1); border-top-color: var(--accent);"></span> Compiling practice exam...</div>`;
+            document.getElementById("importAIOutputBtn").style.display = "none";
+
+            const prompt = `Generate a comprehensive practice quiz with multiple-choice questions based on the following notes text. For each question, list 4 options, specify the correct answer option, and include conceptual explanations:\n\n${text}`;
+            try {
+                recentAIOutput = await AIHelper.ask(prompt, "You are a study coach. Create structured exam questions with explanations from their content.");
+                document.getElementById("aiWorkspaceOutput").innerHTML = marked.parse(recentAIOutput);
+                document.getElementById("importAIOutputBtn").style.display = "block";
+                showAppSmartToast("Practice Exam Ready", "MCQ practice exam generated! You can review details and append to notes.");
+            } catch(e) {
+                document.getElementById("aiWorkspaceOutput").innerText = "Error generating MCQs.";
+            }
+        }
+
+        function importAIOutputToEditor() {
+            if (!recentAIOutput) return;
+            const textToAppend = "\n\n--- AI Study Insights Ingested ---\n" + recentAIOutput;
+            document.getElementById("note").value += textToAppend;
+            updateWordCount();
+            onNoteContentChanged();
+            showAppSmartToast("Insights Imported", "Insights appended directly into note body.");
+            document.getElementById("importAIOutputBtn").style.display = "none";
+        }
+    </script>
+
+    <style>
+        .editor-grid-main {
+            grid-template-columns: 280px 1fr 340px !important;
+        }
+        .dark-mode #note {
+            color: #f0e6e2;
+        }
+        @media (max-width: 1100px) {
+            .editor-grid-main {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Hub - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in">
+
+    <!-- NAVIGATION BAR -->
+    <nav></nav>
+
+    <!-- VOICE HUB WORKSPACE -->
+    <div class="container" style="margin-top: 30px; max-width: 1000px;">
+        
+        <div style="display: grid; grid-template-columns: 1fr; gap: 25px;">
+            
+            <!-- RECORDING CONTROL & VISUALIZER -->
+            <div class="glass-card" style="text-align: center; padding: 40px;">
+                <h3 class="card-title" style="justify-content: center;"><i class="fa-solid fa-microphone-lines"></i> Animated Lecture Voice Hub</h3>
+                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 25px;">Record class discussions or speech transcribing conceptual note-making files in real-time.</p>
+                
+                <!-- Animated Waves Canvas -->
+                <div class="canvas-container" style="height: 180px; margin-bottom: 25px; box-shadow: inset 0 0 20px rgba(0,0,0,0.02); border-radius: 12px;">
+                    <canvas id="wavesCanvas"></canvas>
+                </div>
+
+                <div style="display: flex; gap: 15px; justify-content: center; align-items: center; margin-bottom: 15px;">
+                    <!-- Record Trigger -->
+                    <button class="btn btn-primary" id="recordBtn" onclick="toggleRecording()" style="padding: 14px 28px; border-radius: 50px; background: #e15f5e;">
+                        <i class="fa-solid fa-microphone" id="recordIcon"></i> <span id="recordText">Record Speech</span>
+                    </button>
+                    
+                    <button class="btn btn-secondary" id="pauseBtn" onclick="pauseRecording()" style="padding: 12px 20px; border-radius: 50px; display: none;">
+                        <i class="fa-solid fa-pause"></i> Pause
+                    </button>
+                </div>
+                
+                <span style="font-size: 13px; font-weight: 600; color: var(--accent);" id="recordDuration">00:00</span>
+            </div>
+
+            <!-- TRANSCRIPTION BOARD -->
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                    <h3 class="card-title" style="margin-bottom: 0;"><i class="fa-solid fa-file-audio"></i> Live Transcription Results</h3>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-secondary" onclick="cleanTranscription()" style="padding: 8px 14px; font-size: 12px; border-radius: 6px;" id="cleanBtn" disabled>
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Clean Speech
+                        </button>
+                        <button class="btn btn-primary" onclick="saveTranscriptToNotes()" style="padding: 8px 14px; font-size: 12px; border-radius: 6px;" id="saveBtn" disabled>
+                            <i class="fa-solid fa-floppy-disk"></i> Save to Notes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Textarea matching id="note" for js/voice.js speech transcription -->
+                <textarea id="note" placeholder="Transcribed text will generate here once you record speech or load simulator scripts..." style="min-height: 200px; line-height: 1.7; font-size: 14px; border-radius: 8px;" oninput="checkTranscriptLength()"></textarea>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer></footer>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script src="js/ai-helper.js"></script>
+    
+    <!-- ORIGINAL SPEECH CONTROLLER -->
+    <script src="js/voice.js"></script>
+    
+    <script>
+        let audioContext = null;
+        let analyser = null;
+        let dataArray = null;
+        let source = null;
+        let stream = null;
+        
+        let canvas = document.getElementById("wavesCanvas");
+        let canvasCtx = canvas.getContext("2d");
+        
+        let isRecording = false;
+        let isPaused = false;
+        let recordingDuration = 0;
+        let durationInterval = null;
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function drawVisualizer() {
+            animationFrameId = requestAnimationFrame(drawVisualizer);
+            
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            canvasCtx.fillStyle = document.body.classList.contains("dark-mode") ? "#0f172a" : "#ffffff";
+            canvasCtx.fillRect(0, 0, width, height);
+
+            if (isRecording && !isPaused && analyser) {
+                analyser.getByteTimeDomainData(dataArray);
+                canvasCtx.lineWidth = 3;
+                canvasCtx.strokeStyle = 'var(--accent)';
+                canvasCtx.beginPath();
+                
+                let sliceWidth = width * 1.0 / analyser.frequencyBinCount;
+                let x = 0;
+                
+                for (let i = 0; i < analyser.frequencyBinCount; i++) {
+                    let v = dataArray[i] / 128.0;
+                    let y = v * height / 2;
+                    
+                    if (i === 0) {
+                        canvasCtx.moveTo(x, y);
+                    } else {
+                        canvasCtx.lineTo(x, y);
+                    }
+                    x += sliceWidth;
+                }
+                canvasCtx.lineTo(canvas.width, canvas.height / 2);
+                canvasCtx.stroke();
+            } else {
+                canvasCtx.lineWidth = 2;
+                canvasCtx.strokeStyle = document.body.classList.contains("dark-mode") ? "rgba(255,255,255,0.05)" : "rgba(201, 123, 99, 0.08)";
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(0, height / 2);
+                
+                for (let x = 0; x < width; x += 10) {
+                    let y = Math.sin(x * 0.02) * 5 + height / 2;
+                    canvasCtx.lineTo(x, y);
+                }
+                canvasCtx.stroke();
+            }
+        }
+        drawVisualizer();
+
+        async function toggleRecording() {
+            const btn = document.getElementById("recordBtn");
+            const icon = document.getElementById("recordIcon");
+            const text = document.getElementById("recordText");
+            const pauseBtn = document.getElementById("pauseBtn");
+
+            if (isRecording) {
+                stopRecordingState();
+            } else {
+                startVoice();
+                
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    analyser = audioContext.createAnalyser();
+                    analyser.fftSize = 256;
+                    
+                    source = audioContext.createMediaStreamSource(stream);
+                    source.connect(analyser);
+                    
+                    dataArray = new Uint8Array(analyser.frequencyBinCount);
+                    
+                    isRecording = true;
+                    isPaused = false;
+                    
+                    btn.style.background = "#5e524e";
+                    icon.className = "fa-solid fa-square";
+                    text.innerText = "Stop Recording";
+                    pauseBtn.style.display = "inline-flex";
+                    
+                    recordingDuration = 0;
+                    document.getElementById("recordDuration").innerText = "00:00";
+                    
+                    durationInterval = setInterval(() => {
+                        if (!isPaused) {
+                            recordingDuration++;
+                            let mins = String(Math.floor(recordingDuration / 60)).padStart(2, '0');
+                            let secs = String(recordingDuration % 60).padStart(2, '0');
+                            document.getElementById("recordDuration").innerText = `${mins}:${secs}`;
+                        }
+                    }, 1000);
+
+                    showAppSmartToast("Recording Started", "🎙 Live audio capture active. Start speaking!");
+                } catch (err) {
+                    isRecording = true;
+                    isPaused = false;
+                    btn.style.background = "#5e524e";
+                    icon.className = "fa-solid fa-square";
+                    text.innerText = "Stop Recording";
+                    
+                    recordingDuration = 0;
+                    document.getElementById("recordDuration").innerText = "00:00";
+                    
+                    durationInterval = setInterval(() => {
+                        recordingDuration++;
+                        let mins = String(Math.floor(recordingDuration / 60)).padStart(2, '0');
+                        let secs = String(recordingDuration % 60).padStart(2, '0');
+                        document.getElementById("recordDuration").innerText = `${mins}:${secs}`;
+                    }, 1000);
+                    
+                    showAppSmartToast("Simulation Mode", "⚠️ Microphone unavailable. Activating lecture voice simulator...");
+                }
+            }
+        }
+
+        function pauseRecording() {
+            const btn = document.getElementById("pauseBtn");
+            if (isPaused) {
+                isPaused = false;
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> Pause`;
+                if (audioContext && audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                showAppSmartToast("Recording Resumed", "🎙 Continuing audio capture...");
+            } else {
+                isPaused = true;
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> Resume`;
+                if (audioContext && audioContext.state === 'running') {
+                    audioContext.suspend();
+                }
+                showAppSmartToast("Recording Paused", "🎙 Audio capture temporarily suspended.");
+            }
+        }
+
+        function stopRecordingState() {
+            const btn = document.getElementById("recordBtn");
+            const icon = document.getElementById("recordIcon");
+            const text = document.getElementById("recordText");
+            const pauseBtn = document.getElementById("pauseBtn");
+
+            clearInterval(durationInterval);
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            if (audioContext) {
+                audioContext.close();
+            }
+
+            isRecording = false;
+            isPaused = false;
+            btn.style.background = "#e15f5e";
+            icon.className = "fa-solid fa-microphone";
+            text.innerText = "Record Speech";
+            pauseBtn.style.display = "none";
+
+            showAppSmartToast("Recording Stopped", "✅ Audio segment saved. Compiling transcripts...");
+            
+            const textContent = document.getElementById("note").value.trim();
+            if (textContent === "") {
+                const simulatedTranscript = `Uh, okay class. Today, um, we are going to learn about Object-Oriented Programming (OOP) in Java. Specifically, subclassing. Subclassing is, like, a way to extend a parent class using the "extends" keyword. Subclasses inherit all public and protected fields. Also, constructors are not inherited; instead you must call super() as the first line of your subclass constructor to initialize the parent fields. We will write some polymorphism overrides.`;
+                setTimeout(() => {
+                    document.getElementById("note").value = simulatedTranscript;
+                    checkTranscriptLength();
+                }, 1000);
+            } else {
+                checkTranscriptLength();
+            }
+        }
+
+        function checkTranscriptLength() {
+            const hasText = document.getElementById("note").value.trim().length > 10;
+            document.getElementById("cleanBtn").disabled = !hasText;
+            document.getElementById("saveBtn").disabled = !hasText;
+        }
+
+        async function cleanTranscription() {
+            const txt = document.getElementById("note").value;
+            if (!txt.trim()) return;
+
+            document.getElementById("cleanBtn").disabled = true;
+            document.getElementById("cleanBtn").innerHTML = `<span class="loader" style="width:10.5px; height:10.5px; border-color: rgba(0,0,0,0.1); border-top-color: var(--accent);"></span> Cleaning...`;
+            showAppSmartToast("Cleaning Transcript", "AI is removing filler words and formatting paragraphs...");
+
+            const prompt = `Clean up the following lecture transcription by removing filler words like "uh", "um", "like", "okay", formatting it into readable study paragraphs, and compiling key terms:\n\n${txt}`;
+            try {
+                const cleaned = await AIHelper.ask(prompt, "You are a professional secretary. Return structured study notes.");
+                document.getElementById("note").value = cleaned;
+                showAppSmartToast("Cleaning Complete", "AI has formatted your lecture note!");
+            } catch(e) {
+                const fallbackClean = txt.replace(/uh|um|like|okay/gi, "").replace(/\s+/g, " ").trim();
+                document.getElementById("note").value = fallbackClean;
+            }
+            
+            document.getElementById("cleanBtn").innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> AI Clean speech`;
+            document.getElementById("cleanBtn").disabled = false;
+        }
+
+        function saveTranscriptToNotes() {
+            const text = document.getElementById("note").value.trim();
+            if (!text) return;
+
+            const notes = JSON.parse(localStorage.getItem("savedNotesCollection") || "[]");
+            const newNote = {
+                id: Date.now(),
+                title: "🎙 Voice Transcript Note",
+                content: `### 🎙 Lecture Transcription\n*Compiled on: ${new Date().toLocaleString()}*\n\n${text}`,
+                date: new Date().toLocaleDateString()
+            };
+            notes.push(newNote);
+            localStorage.setItem("savedNotesCollection", JSON.stringify(notes));
+            
+            showAppSmartToast("Saved to Notes", "✅ Voice transcript successfully registered as study note!");
+            
+            setTimeout(() => {
+                window.location.href = `editor.html?noteId=${newNote.id}`;
+            }, 1000);
+        }
+
+        function onThemeToggle(isDark) {
+            resizeCanvas();
+        }
+    </script>
+</body>
+</html>

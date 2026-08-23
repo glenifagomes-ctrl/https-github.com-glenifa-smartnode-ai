@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Drive Sync - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in">
+
+    <!-- NAVIGATION BAR -->
+    <nav></nav>
+
+    <!-- SMART DRIVE SYNC CONTAINER -->
+    <div class="container" style="max-width: 1000px; margin-top: 30px;">
+        
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 25px;" class="drive-grid">
+            
+            <!-- LEFT PANEL: FILE ARCHIVE & BACKUPS -->
+            <div>
+                <!-- BACKUP CONTROLS -->
+                <div class="glass-card" style="padding: 30px;">
+                    <h3 class="card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Smart Drive Sync</h3>
+                    <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px;">Synchronize note collections with cloud services (Google Drive / OneDrive / Dropbox).</p>
+
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+                        <button class="btn btn-primary" onclick="syncDriveCloud()" style="padding: 10px 18px;" id="syncBtn">
+                            <i class="fa-solid fa-rotate"></i> Sync Cloud Drive
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportBackupData()" style="padding: 10px 18px;">
+                            <i class="fa-solid fa-file-export"></i> Download Backup
+                        </button>
+                    </div>
+
+                    <!-- Cloud choice selectors -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Active Cloud Storage Service</label>
+                        <select id="cloudStorageSelect" style="padding: 10px; font-size: 13.5px; border-radius: 8px;">
+                            <option value="Google Drive">Google Drive Connection</option>
+                            <option value="OneDrive">Microsoft OneDrive Connection</option>
+                            <option value="Dropbox">Dropbox Cloud Storage</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- FILE LISTINGS -->
+                <div class="glass-card">
+                    <h3 class="card-title"><i class="fa-solid fa-folder-open"></i> Synced Files Archive</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px;" id="driveFilesContainer">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: DRIVE STORAGE METER & SYNC HISTORY -->
+            <div>
+                <!-- DRIVE QUOTA METER -->
+                <div class="glass-card" style="text-align: center; padding: 40px;">
+                    <h3 class="card-title" style="justify-content: center; margin-bottom: 20px;"><i class="fa-solid fa-chart-pie"></i> Space Allocation</h3>
+                    
+                    <!-- Circular Storage Gauge Simulation -->
+                    <div style="width: 140px; height: 140px; border-radius: 50%; border: 10px solid var(--border-color); border-top-color: var(--accent); margin: auto; display: flex; justify-content: center; align-items: center; margin-bottom: 25px; transform: rotate(-45deg);">
+                        <div style="transform: rotate(45deg); text-align: center;">
+                            <h2 style="font-family:'Outfit'; font-size: 26px; font-weight:800; color: var(--text-dark);">14.2%</h2>
+                            <span style="font-size: 10.5px; opacity:0.6;">Quota Used</span>
+                        </div>
+                    </div>
+
+                    <p style="font-size: 13px; color: var(--text-muted);">Allocated Space: <strong>14.2 MB / 100.0 MB</strong></p>
+                </div>
+
+                <!-- SYNC ACTIONS HISTORY LOGS -->
+                <div class="glass-card">
+                    <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Connection Logs</h3>
+                    <div style="display: flex; flex-direction: column; gap: 8px;" id="syncLogsContainer">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer></footer>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script>
+        const initialDriveFiles = [
+            { name: "Java_OOP_Guides_Syllabus.docx", size: "240 KB", type: "docx" },
+            { name: "Classroom_Lecture_Microphone_Clean.txt", size: "14 KB", type: "txt" },
+            { name: "Practice_MCQ_Assessment.json", size: "8 KB", type: "json" },
+            { name: "Whiteboard_Process_Diagram.png", size: "640 KB", type: "png" }
+        ];
+
+        const initialSyncLogs = [
+            { event: "Google Drive account linked", date: "2 hours ago" },
+            { event: "Auto-synced notes collection changes", date: "5 hours ago" }
+        ];
+
+        window.onload = function() {
+            if (!localStorage.getItem("driveFiles")) {
+                localStorage.setItem("driveFiles", JSON.stringify(initialDriveFiles));
+            }
+            if (!localStorage.getItem("syncLogs")) {
+                localStorage.setItem("syncLogs", JSON.stringify(initialSyncLogs));
+            }
+            renderDriveFiles();
+        };
+
+        function getFiles() { return JSON.parse(localStorage.getItem("driveFiles") || "[]"); }
+        function getLogs() { return JSON.parse(localStorage.getItem("syncLogs") || "[]"); }
+
+        function renderDriveFiles() {
+            const files = getFiles();
+            const container = document.getElementById("driveFilesContainer");
+            container.innerHTML = "";
+
+            files.forEach((file, index) => {
+                const item = document.createElement("div");
+                item.className = "checklist-item";
+                item.style.padding = "10px 14px";
+                item.style.justifyContent = "space-between";
+
+                let icon = "fa-file";
+                if (file.type === "docx") icon = "fa-file-word";
+                else if (file.type === "pdf") icon = "fa-file-pdf";
+                else if (file.type === "txt") icon = "fa-file-lines";
+                else if (file.type === "png") icon = "fa-file-image";
+
+                item.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
+                        <i class="fa-solid ${icon}" style="color:var(--accent); font-size:16px;"></i>
+                        <div style="text-align: left;">
+                            <h5 style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px; color: var(--text-dark);">${file.name}</h5>
+                            <span style="font-size:9.5px; opacity:0.6; color: var(--text-muted);">Size: ${file.size}</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button onclick="downloadDriveFile(${index})" style="border:none; background:transparent; color:var(--accent); cursor:pointer; font-size:12px; padding:2px;"><i class="fa-solid fa-download"></i></button>
+                        <button onclick="deleteDriveFile(${index})" style="border:none; background:transparent; color:#ff7675; cursor:pointer; font-size:12px; padding:2px;"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            // Logs
+            const logs = getLogs();
+            const logsContainer = document.getElementById("syncLogsContainer");
+            logsContainer.innerHTML = "";
+
+            logs.forEach(log => {
+                const lItem = document.createElement("div");
+                lItem.className = "checklist-item";
+                lItem.style.padding = "6px 12px";
+                lItem.style.justifyContent = "space-between";
+                lItem.innerHTML = `
+                    <span style="font-size:11.5px; color: var(--text-dark);">${log.event}</span>
+                    <span style="font-size:9.5px; opacity:0.6; color: var(--text-muted);">${log.date}</span>
+                `;
+                logsContainer.appendChild(lItem);
+            });
+        }
+
+        function syncDriveCloud() {
+            const btn = document.getElementById("syncBtn");
+            const cloud = document.getElementById("cloudStorageSelect").value;
+
+            btn.innerHTML = `<span class="loader" style="width:14px; height:14px; border-color: rgba(255,255,255,0.3); border-top-color: white;"></span> Syncing...`;
+            btn.disabled = true;
+
+            setTimeout(() => {
+                // Sync new files from notes if any
+                const notes = JSON.parse(localStorage.getItem("savedNotesCollection") || "[]");
+                const files = getFiles();
+
+                notes.forEach(note => {
+                    const fileName = `${note.title.replace(/\s+/g, "_")}.txt`;
+                    if (!files.some(f => f.name === fileName)) {
+                        files.push({
+                            name: fileName,
+                            size: `${Math.round(note.content.length / 1024)} KB`,
+                            type: "txt"
+                        });
+                    }
+                });
+
+                localStorage.setItem("driveFiles", JSON.stringify(files));
+
+                const logs = getLogs();
+                logs.push({
+                    event: `Synced notes archive with ${cloud}`,
+                    date: "Just now"
+                });
+                localStorage.setItem("syncLogs", JSON.stringify(logs));
+
+                btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Sync Cloud Drive`;
+                btn.disabled = false;
+
+                renderDriveFiles();
+                showAppSmartToast("Sync Complete", `✅ Cloud storage synced successfully with **${cloud}**.`);
+            }, 2000);
+        }
+
+        function exportBackupData() {
+            const notes = localStorage.getItem("savedNotesCollection") || "[]";
+            const goals = localStorage.getItem("workspaceGoals") || "[]";
+            const backup = {
+                notes: JSON.parse(notes),
+                goals: JSON.parse(goals),
+                timestamp: new Date().toLocaleString()
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", "smartnote_study_backup.json");
+            dlAnchorElem.click();
+
+            showAppSmartToast("Backup Dispatched", "📥 Local workspace backup file downloaded.");
+        }
+
+        function downloadDriveFile(index) {
+            const files = getFiles();
+            alert(`📥 Downloading file segment '${files[index].name}' to your local computer.`);
+        }
+
+        function deleteDriveFile(index) {
+            const files = getFiles();
+            const name = files[index].name;
+            if (confirm(`Remove file '${name}' from synced cloud storage?`)) {
+                const updated = files.filter((f, idx) => idx !== index);
+                localStorage.setItem("driveFiles", JSON.stringify(updated));
+                
+                const logs = getLogs();
+                logs.push({
+                    event: `Removed '${name}' file`,
+                    date: "Just now"
+                });
+                localStorage.setItem("syncLogs", JSON.stringify(logs));
+
+                renderDriveFiles();
+                showAppSmartToast("File Removed", `🗑 Deleted '${name}' from cloud Drive quota.`);
+            }
+        }
+    </script>
+</body>
+</html>

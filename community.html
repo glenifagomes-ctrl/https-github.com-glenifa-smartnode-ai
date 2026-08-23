@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Community - SmartNode AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fade-in">
+
+    <!-- NAVIGATION BAR -->
+    <nav></nav>
+
+    <!-- COMMUNITY CONTAINER -->
+    <div class="container" style="max-width: 1200px; margin-top: 30px;">
+        
+        <div style="display: grid; grid-template-columns: 2fr 1.1fr; gap: 25px;" class="community-grid">
+            
+            <!-- LEFT AREA: CREATE POST & FEED -->
+            <div>
+                <!-- CREATE POST CARD -->
+                <div class="glass-card">
+                    <h3 class="card-title"><i class="fa-solid fa-pen-nib"></i> Create Community Post</h3>
+                    <div class="form-group">
+                        <input type="text" id="forumPostTitle" placeholder="Post title..." style="font-size: 14px;">
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                        <select id="forumPostCategory" style="flex: 1; min-width: 150px; padding: 10px; font-size: 13px; border-radius: 8px;">
+                            <option value="Java">Java OOP Programming</option>
+                            <option value="AI Notes">AI & ML Notes</option>
+                            <option value="Web Dev">Web Development</option>
+                            <option value="Cyber Security">Cyber Security</option>
+                        </select>
+                        <input type="text" id="forumPostTags" placeholder="Tags (e.g. #oop #java)..." style="flex: 1.2; min-width: 180px; padding: 10px; font-size: 13px; border-radius: 8px;">
+                    </div>
+                    <div class="form-group">
+                        <textarea id="forumPostContent" placeholder="Share coding guides, exam preps, or ask study questions..." style="min-height: 110px; font-size: 13px; border-radius: 8px;"></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="createNewForumPost()" style="width: 100%; padding: 12px;">
+                        <i class="fa-solid fa-paper-plane"></i> Publish Post to Feed
+                    </button>
+                </div>
+
+                <!-- COMMUNITY FEED -->
+                <div style="display: flex; flex-direction: column; gap: 20px;" id="forumFeedContainer">
+                    <!-- Injected via script -->
+                </div>
+            </div>
+
+            <!-- RIGHT AREA: TRENDS & MEMBERS -->
+            <div>
+                <!-- TRENDING TOPICS -->
+                <div class="glass-card">
+                    <h3 class="card-title"><i class="fa-solid fa-fire-flame-curved" style="color: #ff7675;"></i> Trending Topics</h3>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div class="checklist-item" style="cursor: pointer; justify-content: space-between;" onclick="filterFeedByTag('#Java')">
+                            <span style="font-size:13px; font-weight:600;"><i class="fa-brands fa-java" style="color:#e34c26;"></i> Java OOP Programming</span>
+                            <span style="font-size: 10.5px; opacity:0.6;">4.2K reads</span>
+                        </div>
+                        <div class="checklist-item" style="cursor: pointer; justify-content: space-between;" onclick="filterFeedByTag('#AI')">
+                            <span style="font-size:13px; font-weight:600;"><i class="fa-solid fa-microchip" style="color:var(--accent);"></i> AI Summary Guides</span>
+                            <span style="font-size: 10.5px; opacity:0.6;">2.8K reads</span>
+                        </div>
+                        <div class="checklist-item" style="cursor: pointer; justify-content: space-between;" onclick="filterFeedByTag('#WebDev')">
+                            <span style="font-size:13px; font-weight:600;"><i class="fa-brands fa-js" style="color:#f7df1e;"></i> Web Centering Systems</span>
+                            <span style="font-size: 10.5px; opacity:0.6;">1.5K reads</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIVE ONLINE MEMBERS -->
+                <div class="glass-card">
+                    <h3 class="card-title"><i class="fa-solid fa-users"></i> Active Classmates</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: white; display: flex; justify-content: center; align-items: center; font-weight:700; font-size:14px;">A</div>
+                            <div>
+                                <h5 style="font-size: 13px; font-weight:600; line-height: 1.2;">Alex</h5>
+                                <span style="font-size: 10.5px; opacity:0.6;"><i class="fa-solid fa-circle" style="color:#2ecc71; font-size: 8px;"></i> Online • AI Quiz Creator</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 38px; height: 38px; border-radius: 50%; background: #5e524e; color: white; display: flex; justify-content: center; align-items: center; font-weight:700; font-size:14px;">S</div>
+                            <div>
+                                <h5 style="font-size: 13px; font-weight:600; line-height: 1.2;">Sarah</h5>
+                                <span style="font-size: 10.5px; opacity:0.6;"><i class="fa-solid fa-circle" style="color:#2ecc71; font-size: 8px;"></i> Online • Web Developer</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--accent-hover); color: white; display: flex; justify-content: center; align-items: center; font-weight:700; font-size:14px;">R</div>
+                            <div>
+                                <h5 style="font-size: 13px; font-weight:600; line-height: 1.2;">Ryan</h5>
+                                <span style="font-size: 10.5px; opacity:0.6;"><i class="fa-solid fa-clock" style="color:#f1c40f; font-size: 8px;"></i> Away • Java Expert</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORUM STATS -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
+                    <div class="glass-card" style="padding: 15px; margin-bottom: 0;">
+                        <h2 style="font-family:'Outfit'; font-size: 26px; color: var(--accent);" id="postCountDisplay">2</h2>
+                        <p style="font-size: 11px; opacity:0.7;">Forum Posts</p>
+                    </div>
+                    <div class="glass-card" style="padding: 15px; margin-bottom: 0;">
+                        <h2 style="font-family:'Outfit'; font-size: 26px; color: var(--accent);">5.2K</h2>
+                        <p style="font-size: 11px; opacity:0.7;">Adoption Likes</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer></footer>
+
+    <!-- SCRIPT LOGIC -->
+    <script src="js/navbar.js"></script>
+    <script>
+        const initialForumPosts = [
+            {
+                id: 10001,
+                author: "Alex",
+                avatar: "A",
+                time: "2 hours ago",
+                category: "Java",
+                title: "Best Practices for Class Inheritance Design",
+                content: "When designing your Java class hierarchy, always remember to favor composition over inheritance if subclass relationships are not strictly 'IS-A'. Interfaces are perfect for definitions.",
+                tags: ["#Java", "#Inheritance", "#CodingPrinciples"],
+                likes: 8,
+                comments: ["Great tips, Alex!", "Extends keyword should be used carefully."]
+            },
+            {
+                id: 10002,
+                author: "Sarah",
+                avatar: "S",
+                time: "Yesterday",
+                category: "Web Dev",
+                title: "How to Centering Divs with CSS Flexbox",
+                content: "Quick reminder: Just set display: flex; justify-content: center; align-items: center; on parent wrappers. Flexbox centering is fully cross-browser responsive now.",
+                tags: ["#WebDev", "#CSS", "#Flexbox"],
+                likes: 12,
+                comments: ["Lifesaver, CSS is tricky!"]
+            }
+        ];
+
+        window.onload = function() {
+            if (!localStorage.getItem("communityPostsList")) {
+                localStorage.setItem("communityPostsList", JSON.stringify(initialForumPosts));
+            }
+            renderForumFeed();
+        };
+
+        function getForumPosts() {
+            return JSON.parse(localStorage.getItem("communityPostsList") || "[]");
+        }
+
+        function saveForumPosts(posts) {
+            localStorage.setItem("communityPostsList", JSON.stringify(posts));
+            renderForumFeed();
+        }
+
+        function renderForumFeed(tagFilter = "") {
+            const posts = getForumPosts();
+            const container = document.getElementById("forumFeedContainer");
+            container.innerHTML = "";
+
+            const filtered = tagFilter 
+                ? posts.filter(p => p.tags.includes(tagFilter) || p.category.toLowerCase() === tagFilter.toLowerCase().replace("#", ""))
+                : posts;
+
+            document.getElementById("postCountDisplay").innerText = posts.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="glass-card" style="text-align:center; padding: 40px; opacity:0.6;">No forum posts match this tag filter.</div>`;
+                return;
+            }
+
+            filtered.slice().reverse().forEach((post, index) => {
+                const actualIndex = posts.findIndex(p => p.id === post.id);
+                
+                const card = document.createElement("div");
+                card.className = "glass-card";
+                card.style.animation = "fadeIn 0.5s ease";
+
+                const tagsHtml = post.tags.map(t => `<span class="tag" style="background: rgba(var(--accent-rgb), 0.08); color: var(--accent-hover); font-size: 11.5px; padding: 4px 10px; border-radius: 20px; cursor:pointer;" onclick="filterFeedByTag('${t}')">${t}</span>`).join(" ");
+
+                const commentsHtml = post.comments.map(c => `<div style="font-size: 12px; border-left: 2.5px solid var(--accent); padding-left: 10px; margin-top: 8px; opacity:0.85;">${c}</div>`).join("");
+
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: white; display: flex; justify-content: center; align-items: center; font-weight:700; font-size:13px;">${post.avatar || 'U'}</div>
+                            <div>
+                                <h5 style="font-size: 13px; font-weight:600; line-height: 1.2;">${post.author}</h5>
+                                <span style="font-size: 10.5px; opacity: 0.6;">${post.time} • ${post.category}</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="deleteForumPost(${post.id})" style="padding: 4px 8px; font-size:10px; border-radius:6px; display: ${post.author === 'You' ? 'inline-flex' : 'none'};"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+
+                    <h4 style="font-family: 'Outfit'; font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text-dark);">${post.title}</h4>
+                    <p style="font-size: 13.5px; line-height: 1.6; color: var(--text-dark); margin-bottom: 15px;">${post.content}</p>
+                    
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 15px;">${tagsHtml}</div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-bottom: 12px;">
+                        <button onclick="likeForumPost(${actualIndex})" style="border:none; background:transparent; cursor:pointer; font-weight:600; font-size:12.5px; color: var(--accent);"><i class="fa-solid fa-thumbs-up"></i> Likes <strong>${post.likes}</strong></button>
+                        <span style="font-size:12.5px; opacity:0.7;"><i class="fa-solid fa-comments"></i> Comments (${post.comments.length})</span>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.01); border-radius:8px; padding: 12px; border: 1px solid var(--border-color);">
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="commentInput-${post.id}" placeholder="Write comment..." style="padding: 8px 12px; font-size:12px; border-radius: 6px; margin: 0;">
+                            <button class="btn btn-primary" onclick="addForumComment(${actualIndex}, ${post.id})" style="padding: 8px 14px; font-size:11.5px; border-radius: 6px; flex-shrink:0;">Comment</button>
+                        </div>
+                        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">${commentsHtml}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function createNewForumPost() {
+            const title = document.getElementById("forumPostTitle").value.trim();
+            const category = document.getElementById("forumPostCategory").value;
+            const tagsText = document.getElementById("forumPostTags").value.trim();
+            const content = document.getElementById("forumPostContent").value.trim();
+
+            if (!title || !content) {
+                alert("Please complete title and content body.");
+                return;
+            }
+
+            const tags = tagsText 
+                ? tagsText.split(/\s+/).map(t => t.startsWith("#") ? t : "#" + t)
+                : ["#" + category.replace(/\s/g, "")];
+
+            const posts = getForumPosts();
+            const newPost = {
+                id: Date.now(),
+                author: "You",
+                avatar: "Y",
+                time: "Just now",
+                category: category,
+                title: title,
+                content: content,
+                tags: tags,
+                likes: 0,
+                comments: []
+            };
+
+            posts.push(newPost);
+            saveForumPosts(posts);
+
+            document.getElementById("forumPostTitle").value = "";
+            document.getElementById("forumPostTags").value = "";
+            document.getElementById("forumPostContent").value = "";
+
+            showAppSmartToast("Post Published", "✅ Your study guide post is now live on the forum feed!");
+        }
+
+        function likeForumPost(idx) {
+            const posts = getForumPosts();
+            posts[idx].likes++;
+            saveForumPosts(posts);
+            showAppSmartToast("Liked Post", "Feedback liked successfully.");
+        }
+
+        function addForumComment(idx, postId) {
+            const input = document.getElementById(`commentInput-${postId}`);
+            const comment = input.value.trim();
+            if (!comment) return;
+
+            const posts = getForumPosts();
+            posts[idx].comments.push(`You: ${comment}`);
+            saveForumPosts(posts);
+
+            input.value = "";
+            showAppSmartToast("Comment Added", "Your comments registered live.");
+        }
+
+        function deleteForumPost(id) {
+            if (confirm("Are you sure you want to delete your post?")) {
+                let posts = getForumPosts();
+                posts = posts.filter(p => p.id !== id);
+                saveForumPosts(posts);
+                showAppSmartToast("Post Deleted", "🗑 Post successfully deleted.");
+            }
+        }
+
+        function filterFeedByTag(tag) {
+            renderForumFeed(tag);
+            showAppSmartToast("Filter Applied", `Showing posts matching category: ${tag}`);
+        }
+    </script>
+</body>
+</html>
